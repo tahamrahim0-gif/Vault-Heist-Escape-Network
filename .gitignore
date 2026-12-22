@@ -1,0 +1,9 @@
+/assets/
+/screenshots/
+/vh2_save.txt
+/VaultHeist2
+/escape-assets.tar.gz
+*.exe
+*.dll
+*.o
+/SFML*/

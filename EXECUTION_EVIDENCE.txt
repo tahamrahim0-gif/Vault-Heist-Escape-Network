@@ -1,0 +1,5263 @@
+VAULT HEIST: THE ESCAPE NETWORK - ALGORITHM EXECUTION EVIDENCE (Section 7.2)
+Every state below was recorded while the algorithm code ran (default tie-break answers).
+For each mission: 1) initial graph and parameters, 2) intermediate states, 3) final output, 4) verification.
+
+
+==========================================================================
+MISSION 1.1  Map the City   (Adjacency list, matrix, edge list)
+==========================================================================
+1) INPUT GRAPH 1: 6 vertices, 7 edges, undirected
+   vertex A = Vault
+   vertex B = Market
+   vertex C = Docks
+   vertex D = Station
+   vertex E = Park
+   vertex F = Airfield
+   edge #0 A-B  weight 4  capacity 0
+   edge #1 B-C  weight 3  capacity 0
+   edge #2 A-D  weight 2  capacity 0
+   edge #3 B-E  weight 5  capacity 0
+   edge #4 D-E  weight 1  capacity 0
+   edge #5 E-F  weight 2  capacity 0
+   edge #6 C-F  weight 6  capacity 0
+   source A
+2) STATES
+
+-- state 1 --  An empty city: 6 districts, no streets stored yet. We add the streets one by one.
+   vertices: A=unseen B=unseen C=unseen D=unseen E=unseen F=unseen
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | 
+   |  B | 
+   |  C | 
+   |  D | 
+   |  E | 
+   |  F | 
+
+-- state 2 --  Street #0 A-B (cost 4): it goes into the list of A AND of B, because streets are two-way.
+   vertices: A=current B=current C=unseen D=unseen E=unseen F=unseen
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 
+   |  B | A:4 
+   |  C | 
+   |  D | 
+   |  E | 
+   |  F | 
+
+-- state 3 --  Street #1 B-C (cost 3): it goes into the list of B AND of C, because streets are two-way.
+   vertices: A=visited B=current C=current D=unseen E=unseen F=unseen
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 
+   |  B | A:4 C:3 
+   |  C | B:3 
+   |  D | 
+   |  E | 
+   |  F | 
+
+-- state 4 --  Street #2 A-D (cost 2): it goes into the list of A AND of D, because streets are two-way.
+   vertices: A=current B=visited C=visited D=current E=unseen F=unseen
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 
+   |  C | B:3 
+   |  D | A:2 
+   |  E | 
+   |  F | 
+
+-- state 5 --  Street #3 B-E (cost 5): it goes into the list of B AND of E, because streets are two-way.
+   vertices: A=visited B=current C=visited D=visited E=current F=unseen
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 
+   |  D | A:2 
+   |  E | B:5 
+   |  F | 
+
+-- state 6 --  Street #4 D-E (cost 1): it goes into the list of D AND of E, because streets are two-way.
+   vertices: A=visited B=visited C=visited D=current E=current F=unseen
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 
+   |  F | 
+
+-- state 7 --  Street #5 E-F (cost 2): it goes into the list of E AND of F, because streets are two-way.
+   vertices: A=visited B=visited C=visited D=visited E=current F=current
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | E:2 
+
+-- state 8 --  Street #6 C-F (cost 6): it goes into the list of C AND of F, because streets are two-way.
+   vertices: A=visited B=visited C=current D=visited E=visited F=current
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+
+-- state 9 --  The same city as an adjacency MATRIX: V x V cells, cell (u,v) = 1 when a street joins u and v. It is symmetric.
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 10 --  The same city as an EDGE LIST: one row per street. Easy to sort by cost (Kruskal uses this).
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | EDGE LIST  (#id from-to weight)
+   |  #0 A-B w4      #1 B-C w3
+   |  #2 A-D w2      #3 B-E w5
+   |  #4 D-E w1      #5 E-F w2
+   |  #6 C-F w6
+
+-- state 11 --  DECISION: What is the DEGREE of B (Market)? (how many streets touch it)
+   player decision, correct answers: 3 
+   vertices: A=visited(deg2) B=current(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 12 --  Correct: the list of B holds 3 entries, so deg(B) = 3.
+   vertices: A=visited(deg2) B=current(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 13 --  DECISION: Name ANY neighbour of E (Park).
+   player decision, correct answers: B D F 
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=current(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 14 --  Correct: B is in the adjacency list of E (row E of the matrix has a 1 in column B).
+   vertices: A=visited(deg2) B=accepted(deg3) C=visited(deg2) D=visited(deg2) E=current(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 15 --  DECISION: Is there a street between A and E? (Y/N)  Tip: matrix cell (A,E).
+   player decision, correct answers: N 
+   vertices: A=current(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=current(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 16 --  Correct: matrix cell (A,E) is 0 (no street). With a matrix this check takes O(1) time.
+   vertices: A=current(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=current(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 17 --  DECISION: How many 1s are in the adjacency matrix? (count, or think: E streets, two-way)
+   player decision, correct answers: 14 
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 18 --  Correct: 7 streets, each stored twice (u,v) and (v,u) = 14 ones.
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 19 --  DECISION: Best structure to answer 'is u next to v?' in O(1)?  1 = list, 2 = matrix, 3 = edge list
+   player decision, correct answers: 2 
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 20 --  Correct: the matrix answers in O(1) but always uses V x V = 36 cells of memory.
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 21 --  DECISION: Best structure to visit all neighbours of u quickly (BFS/DFS)?  1 = list, 2 = matrix, 3 = edge list
+   player decision, correct answers: 1 
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 22 --  Correct: the adjacency list gives the neighbours in O(deg u) and needs only O(V + E) memory.
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 23 --  DECISION: Best structure to sort ALL streets by cost (Kruskal)?  1 = list, 2 = matrix, 3 = edge list
+   player decision, correct answers: 3 
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 24 --  Correct: the edge list is just the streets in a row; sorting it is O(E log E). The map is understood!
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+-- state 25 --  MISSION COMPLETE. Press S (Step) to see the result screen.
+   vertices: A=visited(deg2) B=visited(deg3) C=visited(deg2) D=visited(deg2) E=visited(deg3) F=visited(deg2)
+   | ADJACENCY LIST  (neighbour:weight)
+   |  A | B:4 D:2 
+   |  B | A:4 C:3 E:5 
+   |  C | B:3 F:6 
+   |  D | A:2 E:1 
+   |  E | B:5 D:1 F:2 
+   |  F | C:6 E:2 
+   |  
+   | ADJACENCY MATRIX  (1 = street)
+   |     A B C D E F 
+   |  A  . 1 . 1 . . 
+   |  B  1 . 1 . 1 . 
+   |  C  . 1 . . . 1 
+   |  D  1 . . . 1 . 
+   |  E  . 1 . 1 . 1 
+   |  F  . . 1 . 1 . 
+
+3) FINAL OUTPUT
+   deg(B) = 3, neighbours of E are in its list, street A-E: no, matrix ones = 14
+   O(1) edge test: matrix.  Neighbour scan: list.  Sort by cost: edge list.
+4) VERIFICATION (Validator, independent of the algorithm code)
+   [PASS] Adjacency list: sum of degrees 14 = 2E = 14
+   [PASS] Adjacency matrix: 14 ones = 2E
+   [PASS] Adjacency matrix is symmetric (undirected city)
+
+
+==========================================================================
+MISSION 1.2  Scout the Districts   (BFS, DFS, components, cycle check)
+==========================================================================
+1) INPUT GRAPH 1: 9 vertices, 8 edges, undirected
+   vertex A = Vault
+   vertex B = Market
+   vertex C = Docks
+   vertex D = Station
+   vertex E = Park
+   vertex F = Mall
+   vertex G = Harbor
+   vertex H = Tower
+   vertex I = Mill
+   edge #0 A-B  weight 1  capacity 0
+   edge #1 A-C  weight 1  capacity 0
+   edge #2 B-D  weight 1  capacity 0
+   edge #3 C-D  weight 1  capacity 0
+   edge #4 D-E  weight 1  capacity 0
+   edge #5 E-F  weight 1  capacity 0
+   edge #6 G-H  weight 1  capacity 0
+   edge #7 H-I  weight 1  capacity 0
+   source A
+2) STATES
+
+-- state 1 --  BFS starts at A (Vault): it is marked seen and put in the queue.
+   vertices: A=frontier(h0) B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> A 
+   | Order  
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      -    -
+   |  C Docks       -    -
+   |  D Station     -    -
+   |  E Park        -    -
+   |  F Mall        -    -
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 2 --  DECISION: Which district does BFS take out of the queue next?
+   player decision, correct answers: A 
+   vertices: A=frontier(h0) B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> A 
+   | Order  
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      -    -
+   |  C Docks       -    -
+   |  D Station     -    -
+   |  E Park        -    -
+   |  F Mall        -    -
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 3 --  Visit A. New neighbours found (alphabetical): B C -> added to the back of the queue, 1 hop(s) from the start.
+   vertices: A=current(h0) B=frontier(h1) C=frontier(h1) D=unseen E=unseen F=unseen G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> B C 
+   | Order  A 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     -    -
+   |  E Park        -    -
+   |  F Mall        -    -
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 4 --  DECISION: Which district does BFS take out of the queue next?
+   player decision, correct answers: B 
+   vertices: A=visited(h0) B=frontier(h1) C=frontier(h1) D=unseen E=unseen F=unseen G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> B C 
+   | Order  A 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     -    -
+   |  E Park        -    -
+   |  F Mall        -    -
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 5 --  Visit B. New neighbours found (alphabetical): D -> added to the back of the queue, 2 hop(s) from the start.
+   vertices: A=visited(h0) B=current(h1) C=frontier(h1) D=frontier(h2) E=unseen F=unseen G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> C D 
+   | Order  A B 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        -    -
+   |  F Mall        -    -
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 6 --  DECISION: Which district does BFS take out of the queue next?
+   player decision, correct answers: C 
+   vertices: A=visited(h0) B=visited(h1) C=frontier(h1) D=frontier(h2) E=unseen F=unseen G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> C D 
+   | Order  A B 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        -    -
+   |  F Mall        -    -
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 7 --  Visit C. All its neighbours were already seen, nothing is added.
+   vertices: A=visited(h0) B=visited(h1) C=current(h1) D=frontier(h2) E=unseen F=unseen G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> D 
+   | Order  A B C 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        -    -
+   |  F Mall        -    -
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 8 --  DECISION: Which district does BFS take out of the queue next?
+   player decision, correct answers: D 
+   vertices: A=visited(h0) B=visited(h1) C=visited(h1) D=frontier(h2) E=unseen F=unseen G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> D 
+   | Order  A B C 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        -    -
+   |  F Mall        -    -
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 9 --  Visit D. New neighbours found (alphabetical): E -> added to the back of the queue, 3 hop(s) from the start.
+   vertices: A=visited(h0) B=visited(h1) C=visited(h1) D=current(h2) E=frontier(h3) F=unseen G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> E 
+   | Order  A B C D 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        3    D
+   |  F Mall        -    -
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 10 --  DECISION: Which district does BFS take out of the queue next?
+   player decision, correct answers: E 
+   vertices: A=visited(h0) B=visited(h1) C=visited(h1) D=visited(h2) E=frontier(h3) F=unseen G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> E 
+   | Order  A B C D 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        3    D
+   |  F Mall        -    -
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 11 --  Visit E. New neighbours found (alphabetical): F -> added to the back of the queue, 4 hop(s) from the start.
+   vertices: A=visited(h0) B=visited(h1) C=visited(h1) D=visited(h2) E=current(h3) F=frontier(h4) G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> F 
+   | Order  A B C D E 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        3    D
+   |  F Mall        4    E
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 12 --  DECISION: Which district does BFS take out of the queue next?
+   player decision, correct answers: F 
+   vertices: A=visited(h0) B=visited(h1) C=visited(h1) D=visited(h2) E=visited(h3) F=frontier(h4) G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> F 
+   | Order  A B C D E 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        3    D
+   |  F Mall        4    E
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 13 --  Visit F. All its neighbours were already seen, nothing is added.
+   vertices: A=visited(h0) B=visited(h1) C=visited(h1) D=visited(h2) E=visited(h3) F=current(h4) G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> (empty)
+   | Order  A B C D E F 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        3    D
+   |  F Mall        4    E
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 14 --  Queue empty: BFS is finished. It reached 6 of 9 districts.
+   vertices: A=visited(h0) B=visited(h1) C=visited(h1) D=visited(h2) E=visited(h3) F=visited(h4) G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> (empty)
+   | Order  A B C D E F 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        3    D
+   |  F Mall        4    E
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 15 --  DECISION: Name ANY district that the Vault CANNOT reach.
+   player decision, correct answers: G H I 
+   vertices: A=visited(h0) B=visited(h1) C=visited(h1) D=visited(h2) E=visited(h3) F=visited(h4) G=unseen H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> (empty)
+   | Order  A B C D E F 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        3    D
+   |  F Mall        4    E
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 16 --  Correct: G was never put in the queue, so no street path joins it to the Vault.
+   vertices: A=visited(h0) B=visited(h1) C=visited(h1) D=visited(h2) E=visited(h3) F=visited(h4) G=rejected H=unseen I=unseen
+   | BFS  (queue = first in, first out)
+   | Queue  front> (empty)
+   | Order  A B C D E F 
+   |  
+   | District   hops  parent
+   |  A Vault       0    -
+   |  B Market      1    A
+   |  C Docks       1    A
+   |  D Station     2    B
+   |  E Park        3    D
+   |  F Mall        4    E
+   |  G Harbor      -    -
+   |  H Tower       -    -
+   |  I Mill        -    -
+
+-- state 17 --  Start component 1 at A: push it on the stack.
+   vertices: A=current(c1) B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A <top
+   | Order  A 
+   | Components so far: 1    cycle: none yet
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         -      -
+   |  C Docks          -      -
+   |  D Station        -      -
+   |  E Park           -      -
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 18 --  DECISION: DFS is at A. Which unvisited neighbour does it go deeper into?
+   player decision, correct answers: B C 
+   vertices: A=current(c1) B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A <top
+   | Order  A 
+   | Components so far: 1    cycle: none yet
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         -      -
+   |  C Docks          -      -
+   |  D Station        -      -
+   |  E Park           -      -
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 19 --  Go deeper from A to B and push B on the stack.
+   vertices: A=frontier(c1) B=current(c1) C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B <top
+   | Order  A B 
+   | Components so far: 1    cycle: none yet
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          -      -
+   |  D Station        -      -
+   |  E Park           -      -
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 20 --  DECISION: DFS is at B. Which unvisited neighbour does it go deeper into?
+   player decision, correct answers: D 
+   vertices: A=frontier(c1) B=current(c1) C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B <top
+   | Order  A B 
+   | Components so far: 1    cycle: none yet
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          -      -
+   |  D Station        -      -
+   |  E Park           -      -
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 21 --  Go deeper from B to D and push D on the stack.
+   vertices: A=frontier(c1) B=frontier(c1) C=unseen D=current(c1) E=unseen F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D <top
+   | Order  A B D 
+   | Components so far: 1    cycle: none yet
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          -      -
+   |  D Station        1      B
+   |  E Park           -      -
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 22 --  DECISION: DFS is at D. Which unvisited neighbour does it go deeper into?
+   player decision, correct answers: C E 
+   vertices: A=frontier(c1) B=frontier(c1) C=unseen D=current(c1) E=unseen F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D <top
+   | Order  A B D 
+   | Components so far: 1    cycle: none yet
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          -      -
+   |  D Station        1      B
+   |  E Park           -      -
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 23 --  Go deeper from D to C and push C on the stack.
+   vertices: A=frontier(c1) B=frontier(c1) C=current(c1) D=frontier(c1) E=unseen F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D C <top
+   | Order  A B D C 
+   | Components so far: 1    cycle: none yet
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           -      -
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 24 --  Street C-A leads to A, which is already visited and is not C's parent: this street CLOSES A CYCLE.
+   vertices: A=frontier(c1) B=frontier(c1) C=current(c1) D=frontier(c1) E=unseen F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D C <top
+   | Order  A B D C 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           -      -
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 25 --  C has no unvisited neighbour: pop it from the stack (backtrack).
+   vertices: A=frontier(c1) B=frontier(c1) C=visited(c1) D=frontier(c1) E=unseen F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D <top
+   | Order  A B D C 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           -      -
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 26 --  DECISION: DFS is at D. Which unvisited neighbour does it go deeper into?
+   player decision, correct answers: E 
+   vertices: A=frontier(c1) B=frontier(c1) C=visited(c1) D=current(c1) E=unseen F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D <top
+   | Order  A B D C 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           -      -
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 27 --  Go deeper from D to E and push E on the stack.
+   vertices: A=frontier(c1) B=frontier(c1) C=visited(c1) D=frontier(c1) E=current(c1) F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D E <top
+   | Order  A B D C E 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 28 --  DECISION: DFS is at E. Which unvisited neighbour does it go deeper into?
+   player decision, correct answers: F 
+   vertices: A=frontier(c1) B=frontier(c1) C=visited(c1) D=frontier(c1) E=current(c1) F=unseen G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D E <top
+   | Order  A B D C E 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           -      -
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 29 --  Go deeper from E to F and push F on the stack.
+   vertices: A=frontier(c1) B=frontier(c1) C=visited(c1) D=frontier(c1) E=frontier(c1) F=current(c1) G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D E F <top
+   | Order  A B D C E F 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 30 --  F has no unvisited neighbour: pop it from the stack (backtrack).
+   vertices: A=frontier(c1) B=frontier(c1) C=visited(c1) D=frontier(c1) E=frontier(c1) F=visited(c1) G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D E <top
+   | Order  A B D C E F 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 31 --  E has no unvisited neighbour: pop it from the stack (backtrack).
+   vertices: A=frontier(c1) B=frontier(c1) C=visited(c1) D=frontier(c1) E=visited(c1) F=visited(c1) G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B D <top
+   | Order  A B D C E F 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 32 --  D has no unvisited neighbour: pop it from the stack (backtrack).
+   vertices: A=frontier(c1) B=frontier(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A B <top
+   | Order  A B D C E F 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 33 --  B has no unvisited neighbour: pop it from the stack (backtrack).
+   vertices: A=frontier(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> A <top
+   | Order  A B D C E F 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 34 --  A has no unvisited neighbour: pop it from the stack (backtrack).
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> (empty) <top
+   | Order  A B D C E F 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 35 --  DECISION: The stack is empty but districts are left. Pick ANY unvisited district to start component 2.
+   player decision, correct answers: G H I 
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=unseen H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> (empty) <top
+   | Order  A B D C E F 
+   | Components so far: 1    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         -      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 36 --  Start component 2 at G: push it on the stack.
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=current(c2) H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> G <top
+   | Order  A B D C E F G 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 37 --  DECISION: DFS is at G. Which unvisited neighbour does it go deeper into?
+   player decision, correct answers: H 
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=current(c2) H=unseen I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> G <top
+   | Order  A B D C E F G 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          -      -
+   |  I Mill           -      -
+
+-- state 38 --  Go deeper from G to H and push H on the stack.
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=frontier(c2) H=current(c2) I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> G H <top
+   | Order  A B D C E F G H 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           -      -
+
+-- state 39 --  DECISION: DFS is at H. Which unvisited neighbour does it go deeper into?
+   player decision, correct answers: I 
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=frontier(c2) H=current(c2) I=unseen
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> G H <top
+   | Order  A B D C E F G H 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           -      -
+
+-- state 40 --  Go deeper from H to I and push I on the stack.
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=frontier(c2) H=frontier(c2) I=current(c2)
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> G H I <top
+   | Order  A B D C E F G H I 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           2      H
+
+-- state 41 --  I has no unvisited neighbour: pop it from the stack (backtrack).
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=frontier(c2) H=frontier(c2) I=visited(c2)
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> G H <top
+   | Order  A B D C E F G H I 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           2      H
+
+-- state 42 --  H has no unvisited neighbour: pop it from the stack (backtrack).
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=frontier(c2) H=visited(c2) I=visited(c2)
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> G <top
+   | Order  A B D C E F G H I 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           2      H
+
+-- state 43 --  G has no unvisited neighbour: pop it from the stack (backtrack).
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=visited(c2) H=visited(c2) I=visited(c2)
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> (empty) <top
+   | Order  A B D C E F G H I 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           2      H
+
+-- state 44 --  DFS finished: 2 connected component(s); the city HAS a cycle.
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=visited(c2) H=visited(c2) I=visited(c2)
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> (empty) <top
+   | Order  A B D C E F G H I 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           2      H
+
+-- state 45 --  DECISION: How many CONNECTED COMPONENTS does the city have?
+   player decision, correct answers: 2 
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=visited(c2) H=visited(c2) I=visited(c2)
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> (empty) <top
+   | Order  A B D C E F G H I 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           2      H
+
+-- state 46 --  Correct: DFS had to restart 1 time(s), one start per component.
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=visited(c2) H=visited(c2) I=visited(c2)
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> (empty) <top
+   | Order  A B D C E F G H I 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           2      H
+
+-- state 47 --  DECISION: Does the city contain a CYCLE (a loop of streets)? (Y/N)
+   player decision, correct answers: Y 
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=visited(c2) H=visited(c2) I=visited(c2)
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> (empty) <top
+   | Order  A B D C E F G H I 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           2      H
+
+-- state 48 --  Correct: DFS met an already visited district through a non-tree street (marked xxx).
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=visited(c2) H=visited(c2) I=visited(c2)
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> (empty) <top
+   | Order  A B D C E F G H I 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           2      H
+
+-- state 49 --  MISSION COMPLETE. Press S (Step) to see the result screen.
+   vertices: A=visited(c1) B=visited(c1) C=visited(c1) D=visited(c1) E=visited(c1) F=visited(c1) G=visited(c2) H=visited(c2) I=visited(c2)
+   | DFS  (stack = last in, first out)
+   | Stack  bottom> (empty) <top
+   | Order  A B D C E F G H I 
+   | Components so far: 2    cycle found: A-C
+   |  
+   | District   component  parent
+   |  A Vault          1      -
+   |  B Market         1      A
+   |  C Docks          1      D
+   |  D Station        1      B
+   |  E Park           1      D
+   |  F Mall           1      E
+   |  G Harbor         2      -
+   |  H Tower          2      G
+   |  I Mill           2      H
+
+3) FINAL OUTPUT
+   BFS order from A: A B C D E F  (6 districts reached)
+   DFS order (smallest letter first): A B D C E F G H I
+   Components: 2.  Cycle: yes (street A-C closes it)
+4) VERIFICATION (Validator, independent of the algorithm code)
+   [PASS] BFS: every vertex visited at most once
+   [PASS] BFS: exactly the reachable vertices were visited (own flood fill)
+   [PASS] BFS: every parent link is a real street
+   [PASS] BFS: hops[v] = hops[parent] + 1 on every link
+   [PASS] Components: both ends of every street share a component
+   [PASS] Components: DFS found 2, independent recount found 2
+   [PASS] Cycle: DFS says yes; E > V - C rule says yes
+
+
+==========================================================================
+MISSION 2.1  Fastest Escape   (Dijkstra (binary heap))
+==========================================================================
+1) INPUT GRAPH 1: 7 vertices, 11 edges, undirected
+   vertex A = Vault
+   vertex B = Market
+   vertex C = Docks
+   vertex D = Station
+   vertex E = Tower
+   vertex F = Harbor
+   vertex G = Airfield
+   edge #0 A-B  weight 4  capacity 0
+   edge #1 A-C  weight 2  capacity 0
+   edge #2 B-C  weight 1  capacity 0
+   edge #3 B-D  weight 5  capacity 0
+   edge #4 C-D  weight 8  capacity 0
+   edge #5 C-F  weight 10  capacity 0
+   edge #6 D-E  weight 2  capacity 0
+   edge #7 D-F  weight 6  capacity 0
+   edge #8 E-G  weight 3  capacity 0
+   edge #9 F-G  weight 2  capacity 0
+   edge #10 B-E  weight 12  capacity 0
+   source A, target G
+2) STATES
+
+-- state 1 --  Start: dist[A] = 0, every other district = infinity. (A,0) goes into the heap.
+   vertices: A=frontier(d=0) B=unseen(d=inf) C=unseen(d=inf) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (0,A) 
+   | Settled  
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    tentative
+   |  B Market     inf   -    unseen
+   |  C Docks      inf   -    unseen
+   |  D Station    inf   -    unseen
+   |  E Tower      inf   -    unseen
+   |  F Harbor     inf   -    unseen
+   |  G Airfield   inf   -    unseen
+
+-- state 2 --  DECISION: Which UNSETTLED district has the smallest tentative distance?
+   player decision, correct answers: A 
+   vertices: A=frontier(d=0) B=unseen(d=inf) C=unseen(d=inf) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (0,A) 
+   | Settled  
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    tentative
+   |  B Market     inf   -    unseen
+   |  C Docks      inf   -    unseen
+   |  D Station    inf   -    unseen
+   |  E Tower      inf   -    unseen
+   |  F Harbor     inf   -    unseen
+   |  G Airfield   inf   -    unseen
+
+-- state 3 --  Settle A: its distance 0 is now final. Next, relax every street leaving A.
+   vertices: A=current(d=0) B=unseen(d=inf) C=unseen(d=inf) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (empty)
+   | Settled  A 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market     inf   -    unseen
+   |  C Docks      inf   -    unseen
+   |  D Station    inf   -    unseen
+   |  E Tower      inf   -    unseen
+   |  F Harbor     inf   -    unseen
+   |  G Airfield   inf   -    unseen
+
+-- state 4 --  Relax A-B: 0 + 4 = 4 < infinity, so dist[B] = 4 (via A).
+   vertices: A=current(d=0) B=frontier(d=4) C=unseen(d=inf) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (4,B) 
+   | Settled  A 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       4   A    tentative
+   |  C Docks      inf   -    unseen
+   |  D Station    inf   -    unseen
+   |  E Tower      inf   -    unseen
+   |  F Harbor     inf   -    unseen
+   |  G Airfield   inf   -    unseen
+
+-- state 5 --  Relax A-C: 0 + 2 = 2 < infinity, so dist[C] = 2 (via A).
+   vertices: A=current(d=0) B=frontier(d=4) C=frontier(d=2) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (2,C) (4,B) 
+   | Settled  A 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       4   A    tentative
+   |  C Docks        2   A    tentative
+   |  D Station    inf   -    unseen
+   |  E Tower      inf   -    unseen
+   |  F Harbor     inf   -    unseen
+   |  G Airfield   inf   -    unseen
+
+-- state 6 --  DECISION: Which UNSETTLED district has the smallest tentative distance?
+   player decision, correct answers: C 
+   vertices: A=visited(d=0) B=frontier(d=4) C=frontier(d=2) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (2,C) (4,B) 
+   | Settled  A 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       4   A    tentative
+   |  C Docks        2   A    tentative
+   |  D Station    inf   -    unseen
+   |  E Tower      inf   -    unseen
+   |  F Harbor     inf   -    unseen
+   |  G Airfield   inf   -    unseen
+
+-- state 7 --  Settle C: its distance 2 is now final. Next, relax every street leaving C.
+   vertices: A=visited(d=0) B=frontier(d=4) C=current(d=2) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (4,B) 
+   | Settled  A C 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       4   A    tentative
+   |  C Docks        2   A    settled
+   |  D Station    inf   -    unseen
+   |  E Tower      inf   -    unseen
+   |  F Harbor     inf   -    unseen
+   |  G Airfield   inf   -    unseen
+
+-- state 8 --  Relax C-B: 2 + 1 = 3 < 4, so dist[B] improves to 3 (via C).
+   vertices: A=visited(d=0) B=frontier(d=3) C=current(d=2) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (3,B) 
+   | Settled  A C 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    tentative
+   |  C Docks        2   A    settled
+   |  D Station    inf   -    unseen
+   |  E Tower      inf   -    unseen
+   |  F Harbor     inf   -    unseen
+   |  G Airfield   inf   -    unseen
+
+-- state 9 --  Relax C-D: 2 + 8 = 10 < infinity, so dist[D] = 10 (via C).
+   vertices: A=visited(d=0) B=frontier(d=3) C=current(d=2) D=frontier(d=10) E=unseen(d=inf) F=unseen(d=inf) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (3,B) (10,D) 
+   | Settled  A C 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    tentative
+   |  C Docks        2   A    settled
+   |  D Station     10   C    tentative
+   |  E Tower      inf   -    unseen
+   |  F Harbor     inf   -    unseen
+   |  G Airfield   inf   -    unseen
+
+-- state 10 --  Relax C-F: 2 + 10 = 12 < infinity, so dist[F] = 12 (via C).
+   vertices: A=visited(d=0) B=frontier(d=3) C=current(d=2) D=frontier(d=10) E=unseen(d=inf) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (3,B) (10,D) (12,F) 
+   | Settled  A C 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    tentative
+   |  C Docks        2   A    settled
+   |  D Station     10   C    tentative
+   |  E Tower      inf   -    unseen
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 11 --  DECISION: Which UNSETTLED district has the smallest tentative distance?
+   player decision, correct answers: B 
+   vertices: A=visited(d=0) B=frontier(d=3) C=visited(d=2) D=frontier(d=10) E=unseen(d=inf) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (3,B) (10,D) (12,F) 
+   | Settled  A C 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    tentative
+   |  C Docks        2   A    settled
+   |  D Station     10   C    tentative
+   |  E Tower      inf   -    unseen
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 12 --  Settle B: its distance 3 is now final. Next, relax every street leaving B.
+   vertices: A=visited(d=0) B=current(d=3) C=visited(d=2) D=frontier(d=10) E=unseen(d=inf) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (10,D) (12,F) 
+   | Settled  A C B 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station     10   C    tentative
+   |  E Tower      inf   -    unseen
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 13 --  Relax B-D: 3 + 5 = 8 < 10, so dist[D] improves to 8 (via B).
+   vertices: A=visited(d=0) B=current(d=3) C=visited(d=2) D=frontier(d=8) E=unseen(d=inf) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (8,D) (12,F) 
+   | Settled  A C B 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    tentative
+   |  E Tower      inf   -    unseen
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 14 --  Relax B-E: 3 + 12 = 15 < infinity, so dist[E] = 15 (via B).
+   vertices: A=visited(d=0) B=current(d=3) C=visited(d=2) D=frontier(d=8) E=frontier(d=15) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (8,D) (12,F) (15,E) 
+   | Settled  A C B 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    tentative
+   |  E Tower       15   B    tentative
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 15 --  DECISION: Which UNSETTLED district has the smallest tentative distance?
+   player decision, correct answers: D 
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=frontier(d=8) E=frontier(d=15) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (8,D) (12,F) (15,E) 
+   | Settled  A C B 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    tentative
+   |  E Tower       15   B    tentative
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 16 --  Settle D: its distance 8 is now final. Next, relax every street leaving D.
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=current(d=8) E=frontier(d=15) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (12,F) (15,E) 
+   | Settled  A C B D 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       15   B    tentative
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 17 --  Relax D-E: 8 + 2 = 10 < 15, so dist[E] improves to 10 (via D).
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=current(d=8) E=frontier(d=10) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (10,E) (12,F) 
+   | Settled  A C B D 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    tentative
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 18 --  Relax D-F: 8 + 6 = 14 is not better than 12. No change.
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=current(d=8) E=frontier(d=10) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (10,E) (12,F) 
+   | Settled  A C B D 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    tentative
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 19 --  DECISION: Which UNSETTLED district has the smallest tentative distance?
+   player decision, correct answers: E 
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=visited(d=8) E=frontier(d=10) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (10,E) (12,F) 
+   | Settled  A C B D 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    tentative
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 20 --  Settle E: its distance 10 is now final. Next, relax every street leaving E.
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=visited(d=8) E=current(d=10) F=frontier(d=12) G=unseen(d=inf)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (12,F) 
+   | Settled  A C B D E 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    settled
+   |  F Harbor      12   C    tentative
+   |  G Airfield   inf   -    unseen
+
+-- state 21 --  Relax E-G: 10 + 3 = 13 < infinity, so dist[G] = 13 (via E).
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=visited(d=8) E=current(d=10) F=frontier(d=12) G=frontier(d=13)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (12,F) (13,G) 
+   | Settled  A C B D E 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    settled
+   |  F Harbor      12   C    tentative
+   |  G Airfield    13   E    tentative
+
+-- state 22 --  DECISION: Which UNSETTLED district has the smallest tentative distance?
+   player decision, correct answers: F 
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=visited(d=8) E=visited(d=10) F=frontier(d=12) G=frontier(d=13)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (12,F) (13,G) 
+   | Settled  A C B D E 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    settled
+   |  F Harbor      12   C    tentative
+   |  G Airfield    13   E    tentative
+
+-- state 23 --  Settle F: its distance 12 is now final. Next, relax every street leaving F.
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=visited(d=8) E=visited(d=10) F=current(d=12) G=frontier(d=13)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (13,G) 
+   | Settled  A C B D E F 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    settled
+   |  F Harbor      12   C    settled
+   |  G Airfield    13   E    tentative
+
+-- state 24 --  Relax F-G: 12 + 2 = 14 is not better than 13. No change.
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=visited(d=8) E=visited(d=10) F=current(d=12) G=frontier(d=13)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (13,G) 
+   | Settled  A C B D E F 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    settled
+   |  F Harbor      12   C    settled
+   |  G Airfield    13   E    tentative
+
+-- state 25 --  DECISION: Which UNSETTLED district has the smallest tentative distance?
+   player decision, correct answers: G 
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=visited(d=8) E=visited(d=10) F=visited(d=12) G=frontier(d=13)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (13,G) 
+   | Settled  A C B D E F 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    settled
+   |  F Harbor      12   C    settled
+   |  G Airfield    13   E    tentative
+
+-- state 26 --  Settle G: its distance 13 is now final. Next, relax every street leaving G.
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=visited(d=8) E=visited(d=10) F=visited(d=12) G=current(d=13)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (empty)
+   | Settled  A C B D E F G 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    settled
+   |  F Harbor      12   C    settled
+   |  G Airfield    13   E    settled
+
+-- state 27 --  Heap empty: Dijkstra is done. Every reachable district has its shortest distance.
+   vertices: A=visited(d=0) B=visited(d=3) C=visited(d=2) D=visited(d=8) E=visited(d=10) F=visited(d=12) G=visited(d=13)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (empty)
+   | Settled  A C B D E F G 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    settled
+   |  F Harbor      12   C    settled
+   |  G Airfield    13   E    settled
+
+-- state 28 --  Now ESCAPE! You are at the Vault. Move one street at a time to the Airfield. Each street adds its cost to Heat.
+   vertices: A=current(d=0) B=unseen(d=3) C=unseen(d=2) D=unseen(d=8) E=unseen(d=10) F=unseen(d=12) G=unseen(d=13)
+   | DIJKSTRA  (binary min-heap of (dist,vertex))
+   | Heap  (empty)
+   | Settled  A C B D E F G 
+   |  
+   | District   dist  prev  state
+   |  A Vault        0   -    settled
+   |  B Market       3   C    settled
+   |  C Docks        2   A    settled
+   |  D Station      8   B    settled
+   |  E Tower       10   D    settled
+   |  F Harbor      12   C    settled
+   |  G Airfield    13   E    settled
+
+-- state 29 --  DECISION: You are at A. Type the letter of the next district to drive to.
+   player decision, correct answers: B C 
+   vertices: A=current(d=0) B=unseen(d=3) C=unseen(d=2) D=unseen(d=8) E=unseen(d=10) F=unseen(d=12) G=unseen(d=13)
+   | ESCAPE ROUTE
+   | Your route: A
+   | Route cost so far: 0
+   |  
+   | Dijkstra table from the Vault:
+   |  A Vault    dist   0   prev -
+   |  B Market   dist   3   prev C
+   |  C Docks    dist   2   prev A
+   |  D Station  dist   8   prev B
+   |  E Tower    dist  10   prev D
+   |  F Harbor   dist  12   prev C
+   |  G Airfield dist  13   prev E
+   | Tip: follow prev back from G to find the path.
+
+-- state 30 --  Drive A -> C (cost 2). Route cost is now 2.
+   vertices: A=accepted(d=0) B=unseen(d=3) C=current(d=2) D=unseen(d=8) E=unseen(d=10) F=unseen(d=12) G=unseen(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C
+   | Route cost so far: 2
+
+-- state 31 --  DECISION: You are at C. Type the letter of the next district to drive to.
+   player decision, correct answers: A B D F 
+   vertices: A=accepted(d=0) B=unseen(d=3) C=current(d=2) D=unseen(d=8) E=unseen(d=10) F=unseen(d=12) G=unseen(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C
+   | Route cost so far: 2
+   |  
+   | Dijkstra table from the Vault:
+   |  A Vault    dist   0   prev -
+   |  B Market   dist   3   prev C
+   |  C Docks    dist   2   prev A
+   |  D Station  dist   8   prev B
+   |  E Tower    dist  10   prev D
+   |  F Harbor   dist  12   prev C
+   |  G Airfield dist  13   prev E
+   | Tip: follow prev back from G to find the path.
+
+-- state 32 --  Drive C -> B (cost 1). Route cost is now 3.
+   vertices: A=accepted(d=0) B=current(d=3) C=accepted(d=2) D=unseen(d=8) E=unseen(d=10) F=unseen(d=12) G=unseen(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C>B
+   | Route cost so far: 3
+
+-- state 33 --  DECISION: You are at B. Type the letter of the next district to drive to.
+   player decision, correct answers: A C D E 
+   vertices: A=accepted(d=0) B=current(d=3) C=accepted(d=2) D=unseen(d=8) E=unseen(d=10) F=unseen(d=12) G=unseen(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C>B
+   | Route cost so far: 3
+   |  
+   | Dijkstra table from the Vault:
+   |  A Vault    dist   0   prev -
+   |  B Market   dist   3   prev C
+   |  C Docks    dist   2   prev A
+   |  D Station  dist   8   prev B
+   |  E Tower    dist  10   prev D
+   |  F Harbor   dist  12   prev C
+   |  G Airfield dist  13   prev E
+   | Tip: follow prev back from G to find the path.
+
+-- state 34 --  Drive B -> D (cost 5). Route cost is now 8.
+   vertices: A=accepted(d=0) B=accepted(d=3) C=accepted(d=2) D=current(d=8) E=unseen(d=10) F=unseen(d=12) G=unseen(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C>B>D
+   | Route cost so far: 8
+
+-- state 35 --  DECISION: You are at D. Type the letter of the next district to drive to.
+   player decision, correct answers: B C E F 
+   vertices: A=accepted(d=0) B=accepted(d=3) C=accepted(d=2) D=current(d=8) E=unseen(d=10) F=unseen(d=12) G=unseen(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C>B>D
+   | Route cost so far: 8
+   |  
+   | Dijkstra table from the Vault:
+   |  A Vault    dist   0   prev -
+   |  B Market   dist   3   prev C
+   |  C Docks    dist   2   prev A
+   |  D Station  dist   8   prev B
+   |  E Tower    dist  10   prev D
+   |  F Harbor   dist  12   prev C
+   |  G Airfield dist  13   prev E
+   | Tip: follow prev back from G to find the path.
+
+-- state 36 --  Drive D -> E (cost 2). Route cost is now 10.
+   vertices: A=accepted(d=0) B=accepted(d=3) C=accepted(d=2) D=accepted(d=8) E=current(d=10) F=unseen(d=12) G=unseen(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C>B>D>E
+   | Route cost so far: 10
+
+-- state 37 --  DECISION: You are at E. Type the letter of the next district to drive to.
+   player decision, correct answers: B D G 
+   vertices: A=accepted(d=0) B=accepted(d=3) C=accepted(d=2) D=accepted(d=8) E=current(d=10) F=unseen(d=12) G=unseen(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C>B>D>E
+   | Route cost so far: 10
+   |  
+   | Dijkstra table from the Vault:
+   |  A Vault    dist   0   prev -
+   |  B Market   dist   3   prev C
+   |  C Docks    dist   2   prev A
+   |  D Station  dist   8   prev B
+   |  E Tower    dist  10   prev D
+   |  F Harbor   dist  12   prev C
+   |  G Airfield dist  13   prev E
+   | Tip: follow prev back from G to find the path.
+
+-- state 38 --  Drive E -> G (cost 3). Route cost is now 13.
+   vertices: A=accepted(d=0) B=accepted(d=3) C=accepted(d=2) D=accepted(d=8) E=accepted(d=10) F=unseen(d=12) G=current(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C>B>D>E>G
+   | Route cost so far: 13
+
+-- state 39 --  You reached the Airfield with route cost 13. The shortest possible cost is 13.
+   vertices: A=accepted(d=0) B=accepted(d=3) C=accepted(d=2) D=accepted(d=8) E=accepted(d=10) F=unseen(d=12) G=accepted(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C>B>D>E>G
+   | Route cost so far: 13
+
+-- state 40 --  MISSION COMPLETE. Press S (Step) to see the result screen.
+   vertices: A=accepted(d=0) B=accepted(d=3) C=accepted(d=2) D=accepted(d=8) E=accepted(d=10) F=unseen(d=12) G=accepted(d=13)
+   | ESCAPE ROUTE
+   | Your route: A>C>B>D>E>G
+   | Route cost so far: 13
+
+3) FINAL OUTPUT
+   Shortest route: A > C > B > D > E > G   cost 13
+   Your route:     A > C > B > D > E > G   cost 13
+4) VERIFICATION (Validator, independent of the algorithm code)
+   [PASS] Dijkstra: finite distance exactly for reachable districts
+   [PASS] Dijkstra: dist[v] = dist[prev] + cost for every link
+   [PASS] Dijkstra: no street can still lower a distance (optimal)
+   [PASS] Shortest path: route starts at A, ends at G, uses real streets
+   [PASS] Shortest path: route cost 13 equals the reported cost 13
+   [PASS] Your route: route starts at A, ends at G, uses real streets
+   [PASS] Your route: route cost 13 equals the reported cost 13
+
+
+==========================================================================
+MISSION 2.2  Toll Trap   (Bellman-Ford)
+==========================================================================
+1) INPUT GRAPH 1: 6 vertices, 8 edges, directed
+   vertex A = Vault
+   vertex B = Market
+   vertex C = Docks
+   vertex D = Station
+   vertex E = Tower
+   vertex F = Airfield
+   edge #0 A->B  weight 6  capacity 0
+   edge #1 A->C  weight 7  capacity 0
+   edge #2 B->D  weight 5  capacity 0
+   edge #3 B->E  weight -4  capacity 0
+   edge #4 C->D  weight -3  capacity 0
+   edge #5 C->E  weight 9  capacity 0
+   edge #6 E->D  weight 7  capacity 0
+   edge #7 D->F  weight 2  capacity 0
+1) INPUT GRAPH 2: 6 vertices, 9 edges, directed
+   vertex A = Vault
+   vertex B = Market
+   vertex C = Docks
+   vertex D = Station
+   vertex E = Tower
+   vertex F = Airfield
+   edge #0 A->B  weight 6  capacity 0
+   edge #1 A->C  weight 7  capacity 0
+   edge #2 B->D  weight 5  capacity 0
+   edge #3 B->E  weight -4  capacity 0
+   edge #4 C->D  weight -3  capacity 0
+   edge #5 C->E  weight 9  capacity 0
+   edge #6 E->D  weight 7  capacity 0
+   edge #7 D->F  weight 2  capacity 0
+   edge #8 F->C  weight -8  capacity 0
+   source A, target F
+2) STATES
+
+-- state 1 --  Start: dist[A] = 0, others infinity. Each pass relaxes EVERY street in order #0, #1, ... Weights stay exactly as given (negatives too).
+   vertices: A=frontier(d=0) B=unseen(d=inf) C=unseen(d=inf) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:inf C:inf D:inf E:inf F:inf 
+
+-- state 2 --  DECISION: Street A->B costs 6. Is dist[A] + 6 smaller than dist[B]? (Y/N)
+   player decision, correct answers: Y 
+   vertices: A=frontier(d=0) B=unseen(d=inf) C=unseen(d=inf) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |  >#0  A->B     6   ?
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:inf C:inf D:inf E:inf F:inf 
+
+-- state 3 --  Pass 1, street #0 A->B: 0 + (6) = 6 < infinity. dist[B] = 6.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=unseen(d=inf) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |  >#0  A->B     6   relaxed
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:inf D:inf E:inf F:inf 
+
+-- state 4 --  DECISION: Street A->C costs 7. Is dist[A] + 7 smaller than dist[C]? (Y/N)
+   player decision, correct answers: Y 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=unseen(d=inf) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |  >#1  A->C     7   ?
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:inf D:inf E:inf F:inf 
+
+-- state 5 --  Pass 1, street #1 A->C: 0 + (7) = 7 < infinity. dist[C] = 7.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |  >#1  A->C     7   relaxed
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:inf E:inf F:inf 
+
+-- state 6 --  DECISION: Street B->D costs 5. Is dist[B] + 5 smaller than dist[D]? (Y/N)
+   player decision, correct answers: Y 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |  >#2  B->D     5   ?
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:inf E:inf F:inf 
+
+-- state 7 --  Pass 1, street #2 B->D: 6 + (5) = 11 < infinity. dist[D] = 11.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=11) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |  >#2  B->D     5   relaxed
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:11 E:inf F:inf 
+
+-- state 8 --  DECISION: Street B->E costs -4. Is dist[B] + -4 smaller than dist[E]? (Y/N)
+   player decision, correct answers: Y 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=11) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |  >#3  B->E    -4   ?
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:11 E:inf F:inf 
+
+-- state 9 --  Pass 1, street #3 B->E: 6 + (-4) = 2 < infinity. dist[E] = 2.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=11) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |  >#3  B->E    -4   relaxed
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:11 E:2 F:inf 
+
+-- state 10 --  DECISION: Street C->D costs -3. Is dist[C] + -3 smaller than dist[D]? (Y/N)
+   player decision, correct answers: Y 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=11) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |  >#4  C->D    -3   ?
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:11 E:2 F:inf 
+
+-- state 11 --  Pass 1, street #4 C->D: 7 + (-3) = 4 < 11. dist[D] = 4.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |  >#4  C->D    -3   relaxed
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:inf 
+
+-- state 12 --  DECISION: Street C->E costs 9. Is dist[C] + 9 smaller than dist[E]? (Y/N)
+   player decision, correct answers: N 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |  >#5  C->E     9   ?
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:inf 
+
+-- state 13 --  Pass 1, street #5 C->E: 7 + (9) = 16 is not smaller than 2.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |  >#5  C->E     9   no change
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:inf 
+
+-- state 14 --  DECISION: Street E->D costs 7. Is dist[E] + 7 smaller than dist[D]? (Y/N)
+   player decision, correct answers: N 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |  >#6  E->D     7   ?
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:inf 
+
+-- state 15 --  Pass 1, street #6 E->D: 2 + (7) = 9 is not smaller than 4.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |  >#6  E->D     7   no change
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:inf 
+
+-- state 16 --  DECISION: Street D->F costs 2. Is dist[D] + 2 smaller than dist[F]? (Y/N)
+   player decision, correct answers: Y 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |  >#7  D->F     2   ?
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:inf 
+
+-- state 17 --  Pass 1, street #7 D->F: 4 + (2) = 6 < infinity. dist[F] = 6.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=frontier(d=6)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |  >#7  D->F     2   relaxed
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:6 
+
+-- state 18 --  Pass 2 changed nothing, so later passes cannot change anything either: stop early.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=frontier(d=6)
+   | BELLMAN-FORD  pass 2 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:6 
+
+-- state 19 --  Extra check pass: no street can lower any distance. No negative cycle is reachable from A; all distances are final.
+   vertices: A=visited(d=0) B=visited(d=6) C=visited(d=7) D=visited(d=4) E=visited(d=2) F=visited(d=6)
+   | BELLMAN-FORD  extra pass V: negative cycle check
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:6 
+
+-- state 20 --  DECISION: What is the cheapest toll cost from the Vault to the Airfield? (can be negative: type - first)
+   player decision, correct answers: 6 
+   vertices: A=visited(d=0) B=visited(d=6) C=visited(d=7) D=visited(d=4) E=visited(d=2) F=visited(d=6)
+   | BELLMAN-FORD  extra pass V: negative cycle check
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:6 
+
+-- state 21 --  Correct: dist[F] = 6. The cheapest route is marked ===.
+   vertices: A=accepted(d=0) B=visited(d=6) C=accepted(d=7) D=accepted(d=4) E=visited(d=2) F=accepted(d=6)
+   | BELLMAN-FORD  extra pass V: negative cycle check
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:6 
+
+-- state 22 --  ALERT: the toll gang opens street #8 Airfield->Docks that PAYS 8. Run Bellman-Ford again on the new map.
+   vertices: A=unseen B=unseen C=unseen D=unseen E=unseen F=unseen
+
+-- state 23 --  Start: dist[A] = 0, others infinity. Each pass relaxes EVERY street in order #0, #1, ... Weights stay exactly as given (negatives too).
+   vertices: A=frontier(d=0) B=unseen(d=inf) C=unseen(d=inf) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:inf C:inf D:inf E:inf F:inf 
+
+-- state 24 --  Pass 1, street #0 A->B: 0 + (6) = 6 < infinity. dist[B] = 6.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=unseen(d=inf) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |  >#0  A->B     6   relaxed
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:inf D:inf E:inf F:inf 
+
+-- state 25 --  Pass 1, street #1 A->C: 0 + (7) = 7 < infinity. dist[C] = 7.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=unseen(d=inf) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |  >#1  A->C     7   relaxed
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:7 D:inf E:inf F:inf 
+
+-- state 26 --  Pass 1, street #2 B->D: 6 + (5) = 11 < infinity. dist[D] = 11.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=11) E=unseen(d=inf) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |  >#2  B->D     5   relaxed
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:7 D:11 E:inf F:inf 
+
+-- state 27 --  Pass 1, street #3 B->E: 6 + (-4) = 2 < infinity. dist[E] = 2.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=11) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |  >#3  B->E    -4   relaxed
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:7 D:11 E:2 F:inf 
+
+-- state 28 --  Pass 1, street #4 C->D: 7 + (-3) = 4 < 11. dist[D] = 4.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |  >#4  C->D    -3   relaxed
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:inf 
+
+-- state 29 --  Pass 1, street #5 C->E: 7 + (9) = 16 is not smaller than 2.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |  >#5  C->E     9   no change
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:inf 
+
+-- state 30 --  Pass 1, street #6 E->D: 2 + (7) = 9 is not smaller than 4.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=unseen(d=inf)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |  >#6  E->D     7   no change
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:inf 
+
+-- state 31 --  Pass 1, street #7 D->F: 4 + (2) = 6 < infinity. dist[F] = 6.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=7) D=frontier(d=4) E=frontier(d=2) F=frontier(d=6)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |  >#7  D->F     2   relaxed
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:7 D:4 E:2 F:6 
+
+-- state 32 --  Pass 1, street #8 F->C: 6 + (-8) = -2 < 7. dist[C] = -2.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=-2) D=frontier(d=4) E=frontier(d=2) F=frontier(d=6)
+   | BELLMAN-FORD  pass 1 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |  >#8  F->C    -8   relaxed
+   |  
+   | dist  A:0 B:6 C:-2 D:4 E:2 F:6 
+
+-- state 33 --  Pass 2: all streets relaxed again. Streets that lowered a distance: #4 #7 #8 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=-11) D=frontier(d=-5) E=frontier(d=2) F=frontier(d=-3)
+   | BELLMAN-FORD  pass 2 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:-11 D:-5 E:2 F:-3 
+
+-- state 34 --  Pass 3: all streets relaxed again. Streets that lowered a distance: #4 #5 #7 #8 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=-20) D=frontier(d=-14) E=frontier(d=-2) F=frontier(d=-12)
+   | BELLMAN-FORD  pass 3 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:-20 D:-14 E:-2 F:-12 
+
+-- state 35 --  Pass 4: all streets relaxed again. Streets that lowered a distance: #4 #5 #7 #8 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=-29) D=frontier(d=-23) E=frontier(d=-11) F=frontier(d=-21)
+   | BELLMAN-FORD  pass 4 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:-29 D:-23 E:-11 F:-21 
+
+-- state 36 --  Pass 5: all streets relaxed again. Streets that lowered a distance: #4 #5 #7 #8 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=-38) D=frontier(d=-32) E=frontier(d=-20) F=frontier(d=-30)
+   | BELLMAN-FORD  pass 5 of 5 (V-1)
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |   #4  C->D    -3   
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:-38 D:-32 E:-20 F:-30 
+
+-- state 37 --  Extra check pass: street C->D can STILL lower a distance after V-1 passes. A negative cycle is reachable from A: no shortest paths exist.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=-38) D=rejected(d=-32) E=rejected(d=-20) F=frontier(d=-30)
+   | BELLMAN-FORD  extra pass V: negative cycle check
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |  >#4  C->D    -3   STILL improves!
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:-38 D:-32 E:-20 F:-30 
+
+-- state 38 --  DECISION: Is there a NEGATIVE CYCLE reachable from the Vault? (Y/N)
+   player decision, correct answers: Y 
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=-38) D=rejected(d=-32) E=rejected(d=-20) F=frontier(d=-30)
+   | BELLMAN-FORD  extra pass V: negative cycle check
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |  >#4  C->D    -3   STILL improves!
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:-38 D:-32 E:-20 F:-30 
+
+-- state 39 --  Correct: going round the loop again and again lowers the cost forever, so 'shortest path' has no meaning.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=-38) D=rejected(d=-32) E=rejected(d=-20) F=frontier(d=-30)
+   | BELLMAN-FORD  extra pass V: negative cycle check
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |  >#4  C->D    -3   STILL improves!
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:-38 D:-32 E:-20 F:-30 
+
+-- state 40 --  MISSION COMPLETE. Press S (Step) to see the result screen.
+   vertices: A=frontier(d=0) B=frontier(d=6) C=frontier(d=-38) D=rejected(d=-32) E=rejected(d=-20) F=frontier(d=-30)
+   | BELLMAN-FORD  extra pass V: negative cycle check
+   |  street     cost   result
+   |   #0  A->B     6   
+   |   #1  A->C     7   
+   |   #2  B->D     5   
+   |   #3  B->E    -4   
+   |  >#4  C->D    -3   STILL improves!
+   |   #5  C->E     9   
+   |   #6  E->D     7   
+   |   #7  D->F     2   
+   |   #8  F->C    -8   
+   |  
+   | dist  A:0 B:6 C:-38 D:-32 E:-20 F:-30 
+
+3) FINAL OUTPUT
+   Map 1: cheapest route A > C > D > F, cost 6 (no negative cycle)
+   Map 2: negative cycle reachable from A (street C->D still relaxes in pass V)
+4) VERIFICATION (Validator, independent of the algorithm code)
+   [PASS] Bellman-Ford (map 1): finite distance exactly for reachable districts
+   [PASS] Bellman-Ford (map 1): dist[v] = dist[prev] + cost for every link
+   [PASS] Bellman-Ford (map 1): no street can still lower a distance (optimal)
+   [PASS] Bellman-Ford (map 2): the cycle found has total weight -9 (< 0)
+   [PASS] Bellman-Ford (map 2): that cycle is reachable from A
+   [PASS] Dijkstra refuses this map because it has negative streets
+
+
+==========================================================================
+MISSION 3.1  Build the Tunnel   (Kruskal + Union-Find)
+==========================================================================
+1) INPUT GRAPH 1: 7 vertices, 11 edges, undirected
+   vertex A = Vault
+   vertex B = Bank
+   vertex C = Docks
+   vertex D = Cellar
+   vertex E = Depot
+   vertex F = Mill
+   vertex G = Airfield
+   edge #0 A-B  weight 7  capacity 0
+   edge #1 A-D  weight 5  capacity 0
+   edge #2 B-C  weight 8  capacity 0
+   edge #3 B-D  weight 9  capacity 0
+   edge #4 B-E  weight 7  capacity 0
+   edge #5 C-E  weight 5  capacity 0
+   edge #6 D-E  weight 15  capacity 0
+   edge #7 D-F  weight 6  capacity 0
+   edge #8 E-F  weight 8  capacity 0
+   edge #9 E-G  weight 9  capacity 0
+   edge #10 F-G  weight 11  capacity 0
+   source A
+2) STATES
+
+-- state 1 --  Every district starts as its own group. Streets are sorted by cost (ties: smaller id first).
+   vertices: A=unseen({A}) B=unseen({B}) C=unseen({C}) D=unseen({D}) E=unseen({E}) F=unseen({F}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  
+   |   #5  C-E    5  
+   |   #7  D-F    6  
+   |   #0  A-B    7  
+   |   #4  B-E    7  
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>B C>C D>D E>E F>F G>G 
+   | Tree: 0 of 6 streets, total cost 0
+
+-- state 2 --  DECISION: Next cheapest: street #1 A-D (cost 5). ACCEPT it? Y = joins two groups, N = closes a cycle
+   player decision, correct answers: Y 
+   vertices: A=unseen({A}) B=unseen({B}) C=unseen({C}) D=unseen({D}) E=unseen({E}) F=unseen({F}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |  >#1  A-D    5  
+   |   #5  C-E    5  
+   |   #7  D-F    6  
+   |   #0  A-B    7  
+   |   #4  B-E    7  
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>B C>C D>D E>E F>F G>G 
+   | Tree: 0 of 6 streets, total cost 0
+
+-- state 3 --  Accept #1 A-D: find(A) and find(D) were different groups, so union them. Total cost 5.
+   vertices: A=visited({A}) B=unseen({B}) C=unseen({C}) D=visited({A}) E=unseen({E}) F=unseen({F}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |  >#1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  
+   |   #7  D-F    6  
+   |   #0  A-B    7  
+   |   #4  B-E    7  
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>B C>C D>A E>E F>F G>G 
+   | Tree: 1 of 6 streets, total cost 5
+
+-- state 4 --  DECISION: Next cheapest: street #5 C-E (cost 5). ACCEPT it? Y = joins two groups, N = closes a cycle
+   player decision, correct answers: Y 
+   vertices: A=visited({A}) B=unseen({B}) C=unseen({C}) D=visited({A}) E=unseen({E}) F=unseen({F}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |  >#5  C-E    5  
+   |   #7  D-F    6  
+   |   #0  A-B    7  
+   |   #4  B-E    7  
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>B C>C D>A E>E F>F G>G 
+   | Tree: 1 of 6 streets, total cost 5
+
+-- state 5 --  Accept #5 C-E: find(C) and find(E) were different groups, so union them. Total cost 10.
+   vertices: A=visited({A}) B=unseen({B}) C=visited({C}) D=visited({A}) E=visited({C}) F=unseen({F}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |  >#5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  
+   |   #0  A-B    7  
+   |   #4  B-E    7  
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>B C>C D>A E>C F>F G>G 
+   | Tree: 2 of 6 streets, total cost 10
+
+-- state 6 --  DECISION: Next cheapest: street #7 D-F (cost 6). ACCEPT it? Y = joins two groups, N = closes a cycle
+   player decision, correct answers: Y 
+   vertices: A=visited({A}) B=unseen({B}) C=visited({C}) D=visited({A}) E=visited({C}) F=unseen({F}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |  >#7  D-F    6  
+   |   #0  A-B    7  
+   |   #4  B-E    7  
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>B C>C D>A E>C F>F G>G 
+   | Tree: 2 of 6 streets, total cost 10
+
+-- state 7 --  Accept #7 D-F: find(D) and find(F) were different groups, so union them. Total cost 16.
+   vertices: A=visited({A}) B=unseen({B}) C=visited({C}) D=visited({A}) E=visited({C}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |  >#7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  
+   |   #4  B-E    7  
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>B C>C D>A E>C F>A G>G 
+   | Tree: 3 of 6 streets, total cost 16
+
+-- state 8 --  DECISION: Next cheapest: street #0 A-B (cost 7). ACCEPT it? Y = joins two groups, N = closes a cycle
+   player decision, correct answers: Y 
+   vertices: A=visited({A}) B=unseen({B}) C=visited({C}) D=visited({A}) E=visited({C}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |  >#0  A-B    7  
+   |   #4  B-E    7  
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>B C>C D>A E>C F>A G>G 
+   | Tree: 3 of 6 streets, total cost 16
+
+-- state 9 --  Accept #0 A-B: find(A) and find(B) were different groups, so union them. Total cost 23.
+   vertices: A=visited({A}) B=visited({A}) C=visited({C}) D=visited({A}) E=visited({C}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |  >#0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>C D>A E>C F>A G>G 
+   | Tree: 4 of 6 streets, total cost 23
+
+-- state 10 --  DECISION: Next cheapest: street #4 B-E (cost 7). ACCEPT it? Y = joins two groups, N = closes a cycle
+   player decision, correct answers: Y 
+   vertices: A=visited({A}) B=visited({A}) C=visited({C}) D=visited({A}) E=visited({C}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |  >#4  B-E    7  
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>C D>A E>C F>A G>G 
+   | Tree: 4 of 6 streets, total cost 23
+
+-- state 11 --  Accept #4 B-E: find(B) and find(E) were different groups, so union them. Total cost 30.
+   vertices: A=visited({A}) B=visited({A}) C=visited({A}) D=visited({A}) E=visited({A}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |  >#4  B-E    7  ACCEPT (+)
+   |   #2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>G 
+   | Tree: 5 of 6 streets, total cost 30
+
+-- state 12 --  DECISION: Next cheapest: street #2 B-C (cost 8). ACCEPT it? Y = joins two groups, N = closes a cycle
+   player decision, correct answers: N 
+   vertices: A=visited({A}) B=visited({A}) C=visited({A}) D=visited({A}) E=visited({A}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |  >#2  B-C    8  
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>G 
+   | Tree: 5 of 6 streets, total cost 30
+
+-- state 13 --  Reject #2 B-C: B and C already have the same root, this street would close a cycle.
+   vertices: A=visited({A}) B=visited({A}) C=visited({A}) D=visited({A}) E=visited({A}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |  >#2  B-C    8  REJECT (cycle)
+   |   #8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>G 
+   | Tree: 5 of 6 streets, total cost 30
+
+-- state 14 --  DECISION: Next cheapest: street #8 E-F (cost 8). ACCEPT it? Y = joins two groups, N = closes a cycle
+   player decision, correct answers: N 
+   vertices: A=visited({A}) B=visited({A}) C=visited({A}) D=visited({A}) E=visited({A}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |   #2  B-C    8  REJECT (cycle)
+   |  >#8  E-F    8  
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>G 
+   | Tree: 5 of 6 streets, total cost 30
+
+-- state 15 --  Reject #8 E-F: E and F already have the same root, this street would close a cycle.
+   vertices: A=visited({A}) B=visited({A}) C=visited({A}) D=visited({A}) E=visited({A}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |   #2  B-C    8  REJECT (cycle)
+   |  >#8  E-F    8  REJECT (cycle)
+   |   #3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>G 
+   | Tree: 5 of 6 streets, total cost 30
+
+-- state 16 --  DECISION: Next cheapest: street #3 B-D (cost 9). ACCEPT it? Y = joins two groups, N = closes a cycle
+   player decision, correct answers: N 
+   vertices: A=visited({A}) B=visited({A}) C=visited({A}) D=visited({A}) E=visited({A}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |   #2  B-C    8  REJECT (cycle)
+   |   #8  E-F    8  REJECT (cycle)
+   |  >#3  B-D    9  
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>G 
+   | Tree: 5 of 6 streets, total cost 30
+
+-- state 17 --  Reject #3 B-D: B and D already have the same root, this street would close a cycle.
+   vertices: A=visited({A}) B=visited({A}) C=visited({A}) D=visited({A}) E=visited({A}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |   #2  B-C    8  REJECT (cycle)
+   |   #8  E-F    8  REJECT (cycle)
+   |  >#3  B-D    9  REJECT (cycle)
+   |   #9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>G 
+   | Tree: 5 of 6 streets, total cost 30
+
+-- state 18 --  DECISION: Next cheapest: street #9 E-G (cost 9). ACCEPT it? Y = joins two groups, N = closes a cycle
+   player decision, correct answers: Y 
+   vertices: A=visited({A}) B=visited({A}) C=visited({A}) D=visited({A}) E=visited({A}) F=visited({A}) G=unseen({G})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |   #2  B-C    8  REJECT (cycle)
+   |   #8  E-F    8  REJECT (cycle)
+   |   #3  B-D    9  REJECT (cycle)
+   |  >#9  E-G    9  
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>G 
+   | Tree: 5 of 6 streets, total cost 30
+
+-- state 19 --  Accept #9 E-G: find(E) and find(G) were different groups, so union them. Total cost 39.
+   vertices: A=visited({A}) B=visited({A}) C=visited({A}) D=visited({A}) E=visited({A}) F=visited({A}) G=visited({A})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |   #2  B-C    8  REJECT (cycle)
+   |   #8  E-F    8  REJECT (cycle)
+   |   #3  B-D    9  REJECT (cycle)
+   |  >#9  E-G    9  ACCEPT (+)
+   |   #10 F-G   11  
+   |   #6  D-E   15  
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>A 
+   | Tree: 6 of 6 streets, total cost 39
+
+-- state 20 --  The tree already has V-1 = 6 streets, so the rest are not needed.
+   vertices: A=visited({A}) B=visited({A}) C=visited({A}) D=visited({A}) E=visited({A}) F=visited({A}) G=visited({A})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |   #2  B-C    8  REJECT (cycle)
+   |   #8  E-F    8  REJECT (cycle)
+   |   #3  B-D    9  REJECT (cycle)
+   |   #9  E-G    9  ACCEPT (+)
+   |   #10 F-G   11  not needed
+   |   #6  D-E   15  not needed
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>A 
+   | Tree: 6 of 6 streets, total cost 39
+
+-- state 21 --  Kruskal done: 6 streets, total cost 39. This is a minimum spanning tree.
+   vertices: A=accepted({A}) B=accepted({A}) C=accepted({A}) D=accepted({A}) E=accepted({A}) F=accepted({A}) G=accepted({A})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |   #2  B-C    8  REJECT (cycle)
+   |   #8  E-F    8  REJECT (cycle)
+   |   #3  B-D    9  REJECT (cycle)
+   |   #9  E-G    9  ACCEPT (+)
+   |   #10 F-G   11  not needed
+   |   #6  D-E   15  not needed
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>A 
+   | Tree: 6 of 6 streets, total cost 39
+
+-- state 22 --  MISSION COMPLETE. Press S (Step) to see the result screen.
+   vertices: A=accepted({A}) B=accepted({A}) C=accepted({A}) D=accepted({A}) E=accepted({A}) F=accepted({A}) G=accepted({A})
+   | KRUSKAL  streets sorted by cost (low -> high)
+   |   #1  A-D    5  ACCEPT (+)
+   |   #5  C-E    5  ACCEPT (+)
+   |   #7  D-F    6  ACCEPT (+)
+   |   #0  A-B    7  ACCEPT (+)
+   |   #4  B-E    7  ACCEPT (+)
+   |   #2  B-C    8  REJECT (cycle)
+   |   #8  E-F    8  REJECT (cycle)
+   |   #3  B-D    9  REJECT (cycle)
+   |   #9  E-G    9  ACCEPT (+)
+   |   #10 F-G   11  not needed
+   |   #6  D-E   15  not needed
+   | Union-Find root: A>A B>A C>A D>A E>A F>A G>A 
+   | Tree: 6 of 6 streets, total cost 39
+
+3) FINAL OUTPUT
+   MST streets: A-D(5) C-E(5) D-F(6) A-B(7) B-E(7) E-G(9) 
+   Total cost 39 with 6 streets (V-1).
+4) VERIFICATION (Validator, independent of the algorithm code)
+   [PASS] Kruskal: 6 streets = V - 1 = 6
+   [PASS] Kruskal: the tree connects every district
+   [PASS] Kruskal: no cycle (union-find re-check)
+   [PASS] Kruskal: total weight 39 matches the sum of its streets
+   [PASS] Kruskal total 39 = Prim total 39 on the same map
+
+
+==========================================================================
+MISSION 3.2  Power the District   (Prim (binary heap))
+==========================================================================
+1) INPUT GRAPH 1: 7 vertices, 11 edges, undirected
+   vertex A = Vault
+   vertex B = Market
+   vertex C = Docks
+   vertex D = Station
+   vertex E = Tower
+   vertex F = Harbor
+   vertex G = Airfield
+   edge #0 A-B  weight 3  capacity 0
+   edge #1 A-C  weight 4  capacity 0
+   edge #2 B-C  weight 2  capacity 0
+   edge #3 B-D  weight 6  capacity 0
+   edge #4 C-D  weight 5  capacity 0
+   edge #5 C-F  weight 9  capacity 0
+   edge #6 D-E  weight 4  capacity 0
+   edge #7 D-F  weight 4  capacity 0
+   edge #8 E-G  weight 7  capacity 0
+   edge #9 F-G  weight 3  capacity 0
+   edge #10 B-E  weight 9  capacity 0
+   source A
+2) STATES
+
+-- state 1 --  Start at A: it is powered. All its streets go into the heap as candidates.
+   vertices: A=accepted B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A 
+   |  
+   | Crossing streets (one end powered):
+   |   #0  A-B  cost 3
+   |   #1  A-C  cost 4
+   | Heap top: (3, #0 A-B)   heap size 2
+   | Tree: 0 of 6 streets, total cost 0
+
+-- state 2 --  DECISION: Type the number (#) of the CHEAPEST street that leaves the powered area.
+   player decision, correct answers: 0 
+   vertices: A=accepted B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A 
+   |  
+   | Crossing streets (one end powered):
+   |   #0  A-B  cost 3
+   |   #1  A-C  cost 4
+   | Heap top: (3, #0 A-B)   heap size 2
+   | Tree: 0 of 6 streets, total cost 0
+
+-- state 3 --  Take street #0 (cost 3): it powers B. Its streets to unpowered districts go into the heap. Total 3.
+   vertices: A=accepted B=accepted C=unseen D=unseen E=unseen F=unseen G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B 
+   |  
+   | Crossing streets (one end powered):
+   |   #2  B-C  cost 2
+   |   #1  A-C  cost 4
+   |   #3  B-D  cost 6
+   |   #10 B-E  cost 9
+   | Heap top: (2, #2 B-C)   heap size 5
+   | Tree: 1 of 6 streets, total cost 3
+
+-- state 4 --  DECISION: Type the number (#) of the CHEAPEST street that leaves the powered area.
+   player decision, correct answers: 2 
+   vertices: A=accepted B=accepted C=unseen D=unseen E=unseen F=unseen G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B 
+   |  
+   | Crossing streets (one end powered):
+   |   #2  B-C  cost 2
+   |   #1  A-C  cost 4
+   |   #3  B-D  cost 6
+   |   #10 B-E  cost 9
+   | Heap top: (2, #2 B-C)   heap size 5
+   | Tree: 1 of 6 streets, total cost 3
+
+-- state 5 --  Take street #2 (cost 2): it powers C. Its streets to unpowered districts go into the heap. Total 5.
+   vertices: A=accepted B=accepted C=accepted D=unseen E=unseen F=unseen G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C 
+   |  
+   | Crossing streets (one end powered):
+   |   #4  C-D  cost 5
+   |   #3  B-D  cost 6
+   |   #5  C-F  cost 9
+   |   #10 B-E  cost 9
+   | Heap top: (5, #4 C-D)   heap size 7
+   | Tree: 2 of 6 streets, total cost 5
+
+-- state 6 --  DECISION: Type the number (#) of the CHEAPEST street that leaves the powered area.
+   player decision, correct answers: 4 
+   vertices: A=accepted B=accepted C=accepted D=unseen E=unseen F=unseen G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C 
+   |  
+   | Crossing streets (one end powered):
+   |   #4  C-D  cost 5
+   |   #3  B-D  cost 6
+   |   #5  C-F  cost 9
+   |   #10 B-E  cost 9
+   | Heap top: (5, #4 C-D)   heap size 4
+   | Tree: 2 of 6 streets, total cost 5
+
+-- state 7 --  Take street #4 (cost 5): it powers D. Its streets to unpowered districts go into the heap. Total 10.
+   vertices: A=accepted B=accepted C=accepted D=accepted E=unseen F=unseen G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C D 
+   |  
+   | Crossing streets (one end powered):
+   |   #6  D-E  cost 4
+   |   #7  D-F  cost 4
+   |   #5  C-F  cost 9
+   |   #10 B-E  cost 9
+   | Heap top: (4, #6 D-E)   heap size 6
+   | Tree: 3 of 6 streets, total cost 10
+
+-- state 8 --  DECISION: Type the number (#) of the CHEAPEST street that leaves the powered area.
+   player decision, correct answers: 6 7 
+   vertices: A=accepted B=accepted C=accepted D=accepted E=unseen F=unseen G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C D 
+   |  
+   | Crossing streets (one end powered):
+   |   #6  D-E  cost 4
+   |   #7  D-F  cost 4
+   |   #5  C-F  cost 9
+   |   #10 B-E  cost 9
+   | Heap top: (4, #6 D-E)   heap size 6
+   | Tree: 3 of 6 streets, total cost 10
+
+-- state 9 --  Take street #6 (cost 4): it powers E. Its streets to unpowered districts go into the heap. Total 14.
+   vertices: A=accepted B=accepted C=accepted D=accepted E=accepted F=unseen G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C D E 
+   |  
+   | Crossing streets (one end powered):
+   |   #7  D-F  cost 4
+   |   #8  E-G  cost 7
+   |   #5  C-F  cost 9
+   | Heap top: (4, #7 D-F)   heap size 7
+   | Tree: 4 of 6 streets, total cost 14
+
+-- state 10 --  DECISION: Type the number (#) of the CHEAPEST street that leaves the powered area.
+   player decision, correct answers: 7 
+   vertices: A=accepted B=accepted C=accepted D=accepted E=accepted F=unseen G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C D E 
+   |  
+   | Crossing streets (one end powered):
+   |   #7  D-F  cost 4
+   |   #8  E-G  cost 7
+   |   #5  C-F  cost 9
+   | Heap top: (4, #7 D-F)   heap size 6
+   | Tree: 4 of 6 streets, total cost 14
+
+-- state 11 --  Take street #7 (cost 4): it powers F. Its streets to unpowered districts go into the heap. Total 18.
+   vertices: A=accepted B=accepted C=accepted D=accepted E=accepted F=accepted G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C D E F 
+   |  
+   | Crossing streets (one end powered):
+   |   #9  F-G  cost 3
+   |   #8  E-G  cost 7
+   | Heap top: (3, #9 F-G)   heap size 7
+   | Tree: 5 of 6 streets, total cost 18
+
+-- state 12 --  DECISION: Type the number (#) of the CHEAPEST street that leaves the powered area.
+   player decision, correct answers: 9 
+   vertices: A=accepted B=accepted C=accepted D=accepted E=accepted F=accepted G=unseen
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C D E F 
+   |  
+   | Crossing streets (one end powered):
+   |   #9  F-G  cost 3
+   |   #8  E-G  cost 7
+   | Heap top: (3, #9 F-G)   heap size 7
+   | Tree: 5 of 6 streets, total cost 18
+
+-- state 13 --  Take street #9 (cost 3): it powers G. Its streets to unpowered districts go into the heap. Total 21.
+   vertices: A=accepted B=accepted C=accepted D=accepted E=accepted F=accepted G=accepted
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C D E F G 
+   |  
+   | Crossing streets (one end powered):
+   |   (none)
+   | Heap: empty
+   | Tree: 6 of 6 streets, total cost 21
+
+-- state 14 --  Prim done: 6 streets, total cost 21.
+   vertices: A=accepted B=accepted C=accepted D=accepted E=accepted F=accepted G=accepted
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C D E F G 
+   |  
+   | Crossing streets (one end powered):
+   |   (none)
+   | Heap: empty
+   | Tree: 6 of 6 streets, total cost 21
+
+-- state 15 --  MISSION COMPLETE. Press S (Step) to see the result screen.
+   vertices: A=accepted B=accepted C=accepted D=accepted E=accepted F=accepted G=accepted
+   | PRIM  (binary min-heap of crossing streets)
+   | Powered: A B C D E F G 
+   |  
+   | Crossing streets (one end powered):
+   |   (none)
+   | Heap: empty
+   | Tree: 6 of 6 streets, total cost 21
+
+3) FINAL OUTPUT
+   Prim from A took streets: #0 #2 #4 #6 #7 #9 
+   Total cost 21 (Kruskal also gives 21). Ties may pick different streets, same total.
+4) VERIFICATION (Validator, independent of the algorithm code)
+   [PASS] Prim: 6 streets = V - 1 = 6
+   [PASS] Prim: the tree connects every district
+   [PASS] Prim: no cycle (union-find re-check)
+   [PASS] Prim: total weight 21 matches the sum of its streets
+   [PASS] Prim total 21 = Kruskal total 21 on the same map
+
+
+==========================================================================
+MISSION 4.1  Schedule the Heist   (Topological sort (Kahn))
+==========================================================================
+1) INPUT GRAPH 1: 7 vertices, 8 edges, directed
+   vertex A = Recon
+   vertex B = Cameras
+   vertex C = Lockpick
+   vertex D = Bribe
+   vertex E = CrackVault
+   vertex F = LoadVan
+   vertex G = Escape
+   edge #0 A->B  weight 1  capacity 0
+   edge #1 A->C  weight 1  capacity 0
+   edge #2 B->E  weight 1  capacity 0
+   edge #3 C->E  weight 1  capacity 0
+   edge #4 D->E  weight 1  capacity 0
+   edge #5 E->F  weight 1  capacity 0
+   edge #6 E->G  weight 1  capacity 0
+   edge #7 F->G  weight 1  capacity 0
+1) INPUT GRAPH 2: 7 vertices, 9 edges, directed
+   vertex A = Recon
+   vertex B = Cameras
+   vertex C = Lockpick
+   vertex D = Bribe
+   vertex E = CrackVault
+   vertex F = LoadVan
+   vertex G = Escape
+   edge #0 A->B  weight 1  capacity 0
+   edge #1 A->C  weight 1  capacity 0
+   edge #2 B->E  weight 1  capacity 0
+   edge #3 C->E  weight 1  capacity 0
+   edge #4 D->E  weight 1  capacity 0
+   edge #5 E->F  weight 1  capacity 0
+   edge #6 E->G  weight 1  capacity 0
+   edge #7 F->G  weight 1  capacity 0
+   edge #8 G->C  weight 1  capacity 0
+   source A
+2) STATES
+
+-- state 1 --  Count arrows coming INTO each task (in-degree). Tasks with in-degree 0 have no unfinished prerequisite: they are ready.
+   vertices: A=frontier(in0) B=unseen(in1) C=unseen(in1) D=frontier(in0) E=unseen(in3) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      READY
+   |  B Cameras        1      waiting
+   |  C Lockpick       1      waiting
+   |  D Bribe          0      READY
+   |  E CrackVault     3      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): A D 
+   | Order: 
+
+-- state 2 --  DECISION: Pick ANY task that is ready (in-degree 0) to do next.
+   player decision, correct answers: A D 
+   vertices: A=frontier(in0) B=unseen(in1) C=unseen(in1) D=frontier(in0) E=unseen(in3) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      READY
+   |  B Cameras        1      waiting
+   |  C Lockpick       1      waiting
+   |  D Bribe          0      READY
+   |  E CrackVault     3      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): A D 
+   | Order: 
+
+-- state 3 --  Do A (position 1). Remove its arrows: in-degrees drop, and B C now become ready.
+   vertices: A=current(in0) B=frontier(in0) C=frontier(in0) D=frontier(in0) E=unseen(in3) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      READY
+   |  C Lockpick       0      READY
+   |  D Bribe          0      READY
+   |  E CrackVault     3      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): D B C 
+   | Order: A 
+
+-- state 4 --  DECISION: Pick ANY task that is ready (in-degree 0) to do next.
+   player decision, correct answers: D B C 
+   vertices: A=accepted(in0) B=frontier(in0) C=frontier(in0) D=frontier(in0) E=unseen(in3) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      READY
+   |  C Lockpick       0      READY
+   |  D Bribe          0      READY
+   |  E CrackVault     3      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): D B C 
+   | Order: A 
+
+-- state 5 --  Do D (position 2). Remove its arrows; no new task becomes ready.
+   vertices: A=accepted(in0) B=frontier(in0) C=frontier(in0) D=current(in0) E=unseen(in2) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      READY
+   |  C Lockpick       0      READY
+   |  D Bribe          0      done
+   |  E CrackVault     2      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): B C 
+   | Order: A D 
+
+-- state 6 --  DECISION: Pick ANY task that is ready (in-degree 0) to do next.
+   player decision, correct answers: B C 
+   vertices: A=accepted(in0) B=frontier(in0) C=frontier(in0) D=accepted(in0) E=unseen(in2) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      READY
+   |  C Lockpick       0      READY
+   |  D Bribe          0      done
+   |  E CrackVault     2      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): B C 
+   | Order: A D 
+
+-- state 7 --  Do B (position 3). Remove its arrows; no new task becomes ready.
+   vertices: A=accepted(in0) B=current(in0) C=frontier(in0) D=accepted(in0) E=unseen(in1) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       0      READY
+   |  D Bribe          0      done
+   |  E CrackVault     1      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): C 
+   | Order: A D B 
+
+-- state 8 --  DECISION: Pick ANY task that is ready (in-degree 0) to do next.
+   player decision, correct answers: C 
+   vertices: A=accepted(in0) B=accepted(in0) C=frontier(in0) D=accepted(in0) E=unseen(in1) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       0      READY
+   |  D Bribe          0      done
+   |  E CrackVault     1      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): C 
+   | Order: A D B 
+
+-- state 9 --  Do C (position 4). Remove its arrows: in-degrees drop, and E now become ready.
+   vertices: A=accepted(in0) B=accepted(in0) C=current(in0) D=accepted(in0) E=frontier(in0) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       0      done
+   |  D Bribe          0      done
+   |  E CrackVault     0      READY
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): E 
+   | Order: A D B C 
+
+-- state 10 --  DECISION: Pick ANY task that is ready (in-degree 0) to do next.
+   player decision, correct answers: E 
+   vertices: A=accepted(in0) B=accepted(in0) C=accepted(in0) D=accepted(in0) E=frontier(in0) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       0      done
+   |  D Bribe          0      done
+   |  E CrackVault     0      READY
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): E 
+   | Order: A D B C 
+
+-- state 11 --  Do E (position 5). Remove its arrows: in-degrees drop, and F now become ready.
+   vertices: A=accepted(in0) B=accepted(in0) C=accepted(in0) D=accepted(in0) E=current(in0) F=frontier(in0) G=unseen(in1)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       0      done
+   |  D Bribe          0      done
+   |  E CrackVault     0      done
+   |  F LoadVan        0      READY
+   |  G Escape         1      waiting
+   |  
+   | Ready (in-degree 0): F 
+   | Order: A D B C E 
+
+-- state 12 --  DECISION: Pick ANY task that is ready (in-degree 0) to do next.
+   player decision, correct answers: F 
+   vertices: A=accepted(in0) B=accepted(in0) C=accepted(in0) D=accepted(in0) E=accepted(in0) F=frontier(in0) G=unseen(in1)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       0      done
+   |  D Bribe          0      done
+   |  E CrackVault     0      done
+   |  F LoadVan        0      READY
+   |  G Escape         1      waiting
+   |  
+   | Ready (in-degree 0): F 
+   | Order: A D B C E 
+
+-- state 13 --  Do F (position 6). Remove its arrows: in-degrees drop, and G now become ready.
+   vertices: A=accepted(in0) B=accepted(in0) C=accepted(in0) D=accepted(in0) E=accepted(in0) F=current(in0) G=frontier(in0)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       0      done
+   |  D Bribe          0      done
+   |  E CrackVault     0      done
+   |  F LoadVan        0      done
+   |  G Escape         0      READY
+   |  
+   | Ready (in-degree 0): G 
+   | Order: A D B C E F 
+
+-- state 14 --  DECISION: Pick ANY task that is ready (in-degree 0) to do next.
+   player decision, correct answers: G 
+   vertices: A=accepted(in0) B=accepted(in0) C=accepted(in0) D=accepted(in0) E=accepted(in0) F=accepted(in0) G=frontier(in0)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       0      done
+   |  D Bribe          0      done
+   |  E CrackVault     0      done
+   |  F LoadVan        0      done
+   |  G Escape         0      READY
+   |  
+   | Ready (in-degree 0): G 
+   | Order: A D B C E F 
+
+-- state 15 --  Do G (position 7). Remove its arrows; no new task becomes ready.
+   vertices: A=accepted(in0) B=accepted(in0) C=accepted(in0) D=accepted(in0) E=accepted(in0) F=accepted(in0) G=current(in0)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       0      done
+   |  D Bribe          0      done
+   |  E CrackVault     0      done
+   |  F LoadVan        0      done
+   |  G Escape         0      done
+   |  
+   | Ready (in-degree 0): (none)
+   | Order: A D B C E F G 
+
+-- state 16 --  All 7 tasks are ordered: a valid topological order exists.
+   vertices: A=accepted(in0) B=accepted(in0) C=accepted(in0) D=accepted(in0) E=accepted(in0) F=accepted(in0) G=accepted(in0)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       0      done
+   |  D Bribe          0      done
+   |  E CrackVault     0      done
+   |  F LoadVan        0      done
+   |  G Escape         0      done
+   |  
+   | Ready (in-degree 0): (none)
+   | Order: A D B C E F G 
+
+-- state 17 --  NEW RULE: the guard must have left (Escape) before we pick the lock: arrow G -> C is added. Run Kahn again.
+   vertices: A=unseen B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen
+
+-- state 18 --  Count arrows coming INTO each task (in-degree). Tasks with in-degree 0 have no unfinished prerequisite: they are ready.
+   vertices: A=frontier(in0) B=unseen(in1) C=unseen(in2) D=frontier(in0) E=unseen(in3) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      READY
+   |  B Cameras        1      waiting
+   |  C Lockpick       2      waiting
+   |  D Bribe          0      READY
+   |  E CrackVault     3      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): A D 
+   | Order: 
+
+-- state 19 --  Do A (position 1). Remove its arrows: in-degrees drop, and B now become ready.
+   vertices: A=current(in0) B=frontier(in0) C=unseen(in1) D=frontier(in0) E=unseen(in3) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      READY
+   |  C Lockpick       1      waiting
+   |  D Bribe          0      READY
+   |  E CrackVault     3      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): D B 
+   | Order: A 
+
+-- state 20 --  Do D (position 2). Remove its arrows; no new task becomes ready.
+   vertices: A=accepted(in0) B=frontier(in0) C=unseen(in1) D=current(in0) E=unseen(in2) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      READY
+   |  C Lockpick       1      waiting
+   |  D Bribe          0      done
+   |  E CrackVault     2      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): B 
+   | Order: A D 
+
+-- state 21 --  Do B (position 3). Remove its arrows; no new task becomes ready.
+   vertices: A=accepted(in0) B=current(in0) C=unseen(in1) D=accepted(in0) E=unseen(in1) F=unseen(in1) G=unseen(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       1      waiting
+   |  D Bribe          0      done
+   |  E CrackVault     1      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): (none)
+   | Order: A D B 
+
+-- state 22 --  STUCK: no ready task left, but 4 task(s) remain. They wait on each other in a DIRECTED CYCLE: no order is possible.
+   vertices: A=accepted(in0) B=accepted(in0) C=rejected(in1) D=accepted(in0) E=rejected(in1) F=rejected(in1) G=rejected(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       1      waiting
+   |  D Bribe          0      done
+   |  E CrackVault     1      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): (none)
+   | Order: A D B 
+
+-- state 23 --  DECISION: With the new rule, can the heist still be scheduled? (Y/N)
+   player decision, correct answers: N 
+   vertices: A=accepted(in0) B=accepted(in0) C=rejected(in1) D=accepted(in0) E=rejected(in1) F=rejected(in1) G=rejected(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       1      waiting
+   |  D Bribe          0      done
+   |  E CrackVault     1      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): (none)
+   | Order: A D B 
+
+-- state 24 --  Correct: C needs G, G needs E, E needs C. A directed cycle means NO valid order.
+   vertices: A=accepted(in0) B=accepted(in0) C=rejected(in1) D=accepted(in0) E=rejected(in1) F=rejected(in1) G=rejected(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       1      waiting
+   |  D Bribe          0      done
+   |  E CrackVault     1      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): (none)
+   | Order: A D B 
+
+-- state 25 --  MISSION COMPLETE. Press S (Step) to see the result screen.
+   vertices: A=accepted(in0) B=accepted(in0) C=rejected(in1) D=accepted(in0) E=rejected(in1) F=rejected(in1) G=rejected(in2)
+   | KAHN'S ALGORITHM  (remove in-degree 0 tasks)
+   | Task          in-degree   state
+   |  A Recon          0      done
+   |  B Cameras        0      done
+   |  C Lockpick       1      waiting
+   |  D Bribe          0      done
+   |  E CrackVault     1      waiting
+   |  F LoadVan        1      waiting
+   |  G Escape         2      waiting
+   |  
+   | Ready (in-degree 0): (none)
+   | Order: A D B 
+
+3) FINAL OUTPUT
+   Your order: A D B C E F G   (one other valid order: A D B C E F G)
+   With arrow G->C: impossible, 4 tasks stuck in a cycle.
+4) VERIFICATION (Validator, independent of the algorithm code)
+   [PASS] Topological sort: every task appears exactly once
+   [PASS] Topological sort: for every arrow (u,v), u comes before v
+   [PASS] Topological sort: 'impossible' confirmed, an independent DFS finds a directed cycle
+
+
+==========================================================================
+MISSION 4.2  Crew Assignment   (Bipartite check (BFS two-colouring))
+==========================================================================
+1) INPUT GRAPH 1: 8 vertices, 8 edges, undirected
+   vertex A = Ace
+   vertex B = Blade
+   vertex C = Cipher
+   vertex D = Dash
+   vertex E = Echo
+   vertex F = Fox
+   vertex G = Ghost
+   vertex H = Hawk
+   edge #0 A-B  weight 1  capacity 0
+   edge #1 B-C  weight 1  capacity 0
+   edge #2 C-D  weight 1  capacity 0
+   edge #3 D-A  weight 1  capacity 0
+   edge #4 C-E  weight 1  capacity 0
+   edge #5 E-F  weight 1  capacity 0
+   edge #6 B-G  weight 1  capacity 0
+   edge #7 G-H  weight 1  capacity 0
+1) INPUT GRAPH 2: 8 vertices, 9 edges, undirected
+   vertex A = Ace
+   vertex B = Blade
+   vertex C = Cipher
+   vertex D = Dash
+   vertex E = Echo
+   vertex F = Fox
+   vertex G = Ghost
+   vertex H = Hawk
+   edge #0 A-B  weight 1  capacity 0
+   edge #1 B-C  weight 1  capacity 0
+   edge #2 C-D  weight 1  capacity 0
+   edge #3 D-A  weight 1  capacity 0
+   edge #4 C-E  weight 1  capacity 0
+   edge #5 E-F  weight 1  capacity 0
+   edge #6 B-G  weight 1  capacity 0
+   edge #7 G-H  weight 1  capacity 0
+   edge #8 B-D  weight 1  capacity 0
+   source A
+2) STATES
+
+-- state 1 --  Start BFS at A and put it in crew 1. Neighbours must always be in the OTHER crew.
+   vertices: A=frontier(crew1) B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> A 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       -
+   |  C Cipher      -
+   |  D Dash        -
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 2 --  Take A (crew 1) from the queue and look at its neighbours.
+   vertices: A=current(crew1) B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> (empty)
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       -
+   |  C Cipher      -
+   |  D Dash        -
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 3 --  DECISION: A is in crew 1 and knows B. Which crew must B join? (1 or 2)
+   player decision, correct answers: 2 
+   vertices: A=current(crew1) B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> (empty)
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       -
+   |  C Cipher      -
+   |  D Dash        -
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 4 --  B joins crew 2 (opposite of A) and enters the queue.
+   vertices: A=current(crew1) B=frontier(crew2) C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> B 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      -
+   |  D Dash        -
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 5 --  DECISION: A is in crew 1 and knows D. Which crew must D join? (1 or 2)
+   player decision, correct answers: 2 
+   vertices: A=current(crew1) B=frontier(crew2) C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> B 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      -
+   |  D Dash        -
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 6 --  D joins crew 2 (opposite of A) and enters the queue.
+   vertices: A=current(crew1) B=frontier(crew2) C=unseen D=frontier(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> B D 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      -
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 7 --  Take B (crew 2) from the queue and look at its neighbours.
+   vertices: A=visited(crew1) B=current(crew2) C=unseen D=frontier(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      -
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 8 --  DECISION: B is in crew 2 and knows C. Which crew must C join? (1 or 2)
+   player decision, correct answers: 1 
+   vertices: A=visited(crew1) B=current(crew2) C=unseen D=frontier(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      -
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 9 --  C joins crew 1 (opposite of B) and enters the queue.
+   vertices: A=visited(crew1) B=current(crew2) C=frontier(crew1) D=frontier(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D C 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 10 --  DECISION: B is in crew 2 and knows G. Which crew must G join? (1 or 2)
+   player decision, correct answers: 1 
+   vertices: A=visited(crew1) B=current(crew2) C=frontier(crew1) D=frontier(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D C 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 11 --  G joins crew 1 (opposite of B) and enters the queue.
+   vertices: A=visited(crew1) B=current(crew2) C=frontier(crew1) D=frontier(crew2) E=unseen F=unseen G=frontier(crew1) H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D C G 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       crew 1
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 12 --  Take D (crew 2) from the queue and look at its neighbours.
+   vertices: A=visited(crew1) B=visited(crew2) C=frontier(crew1) D=current(crew2) E=unseen F=unseen G=frontier(crew1) H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> C G 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       crew 1
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 13 --  Take C (crew 1) from the queue and look at its neighbours.
+   vertices: A=visited(crew1) B=visited(crew2) C=current(crew1) D=visited(crew2) E=unseen F=unseen G=frontier(crew1) H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> G 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       crew 1
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 14 --  DECISION: C is in crew 1 and knows E. Which crew must E join? (1 or 2)
+   player decision, correct answers: 2 
+   vertices: A=visited(crew1) B=visited(crew2) C=current(crew1) D=visited(crew2) E=unseen F=unseen G=frontier(crew1) H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> G 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       crew 1
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 15 --  E joins crew 2 (opposite of C) and enters the queue.
+   vertices: A=visited(crew1) B=visited(crew2) C=current(crew1) D=visited(crew2) E=frontier(crew2) F=unseen G=frontier(crew1) H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> G E 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        crew 2
+   |  F Fox         -
+   |  G Ghost       crew 1
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 16 --  Take G (crew 1) from the queue and look at its neighbours.
+   vertices: A=visited(crew1) B=visited(crew2) C=visited(crew1) D=visited(crew2) E=frontier(crew2) F=unseen G=current(crew1) H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> E 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        crew 2
+   |  F Fox         -
+   |  G Ghost       crew 1
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 17 --  DECISION: G is in crew 1 and knows H. Which crew must H join? (1 or 2)
+   player decision, correct answers: 2 
+   vertices: A=visited(crew1) B=visited(crew2) C=visited(crew1) D=visited(crew2) E=frontier(crew2) F=unseen G=current(crew1) H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> E 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        crew 2
+   |  F Fox         -
+   |  G Ghost       crew 1
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 18 --  H joins crew 2 (opposite of G) and enters the queue.
+   vertices: A=visited(crew1) B=visited(crew2) C=visited(crew1) D=visited(crew2) E=frontier(crew2) F=unseen G=current(crew1) H=frontier(crew2)
+   | TWO-COLOURING WITH BFS
+   | Queue  front> E H 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        crew 2
+   |  F Fox         -
+   |  G Ghost       crew 1
+   |  H Hawk        crew 2
+   |  
+   | No conflict so far
+
+-- state 19 --  Take E (crew 2) from the queue and look at its neighbours.
+   vertices: A=visited(crew1) B=visited(crew2) C=visited(crew1) D=visited(crew2) E=current(crew2) F=unseen G=visited(crew1) H=frontier(crew2)
+   | TWO-COLOURING WITH BFS
+   | Queue  front> H 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        crew 2
+   |  F Fox         -
+   |  G Ghost       crew 1
+   |  H Hawk        crew 2
+   |  
+   | No conflict so far
+
+-- state 20 --  DECISION: E is in crew 2 and knows F. Which crew must F join? (1 or 2)
+   player decision, correct answers: 1 
+   vertices: A=visited(crew1) B=visited(crew2) C=visited(crew1) D=visited(crew2) E=current(crew2) F=unseen G=visited(crew1) H=frontier(crew2)
+   | TWO-COLOURING WITH BFS
+   | Queue  front> H 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        crew 2
+   |  F Fox         -
+   |  G Ghost       crew 1
+   |  H Hawk        crew 2
+   |  
+   | No conflict so far
+
+-- state 21 --  F joins crew 1 (opposite of E) and enters the queue.
+   vertices: A=visited(crew1) B=visited(crew2) C=visited(crew1) D=visited(crew2) E=current(crew2) F=frontier(crew1) G=visited(crew1) H=frontier(crew2)
+   | TWO-COLOURING WITH BFS
+   | Queue  front> H F 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        crew 2
+   |  F Fox         crew 1
+   |  G Ghost       crew 1
+   |  H Hawk        crew 2
+   |  
+   | No conflict so far
+
+-- state 22 --  Take H (crew 2) from the queue and look at its neighbours.
+   vertices: A=visited(crew1) B=visited(crew2) C=visited(crew1) D=visited(crew2) E=visited(crew2) F=frontier(crew1) G=visited(crew1) H=current(crew2)
+   | TWO-COLOURING WITH BFS
+   | Queue  front> F 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        crew 2
+   |  F Fox         crew 1
+   |  G Ghost       crew 1
+   |  H Hawk        crew 2
+   |  
+   | No conflict so far
+
+-- state 23 --  Take F (crew 1) from the queue and look at its neighbours.
+   vertices: A=visited(crew1) B=visited(crew2) C=visited(crew1) D=visited(crew2) E=visited(crew2) F=current(crew1) G=visited(crew1) H=visited(crew2)
+   | TWO-COLOURING WITH BFS
+   | Queue  front> (empty)
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        crew 2
+   |  F Fox         crew 1
+   |  G Ghost       crew 1
+   |  H Hawk        crew 2
+   |  
+   | No conflict so far
+
+-- state 24 --  Every street joins crew 1 and crew 2: the graph IS bipartite.
+   vertices: A=visited(crew1) B=visited(crew2) C=visited(crew1) D=visited(crew2) E=visited(crew2) F=visited(crew1) G=visited(crew1) H=visited(crew2)
+   | TWO-COLOURING WITH BFS
+   | Queue  front> (empty)
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        crew 2
+   |  F Fox         crew 1
+   |  G Ghost       crew 1
+   |  H Hawk        crew 2
+   |  
+   | No conflict so far
+
+-- state 25 --  NEW INTEL: Blade and Dash know each other (street #8). Colour again from scratch.
+   vertices: A=unseen B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+
+-- state 26 --  Start BFS at A and put it in crew 1. Neighbours must always be in the OTHER crew.
+   vertices: A=frontier(crew1) B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> A 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       -
+   |  C Cipher      -
+   |  D Dash        -
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 27 --  Take A (crew 1) from the queue and look at its neighbours.
+   vertices: A=current(crew1) B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> (empty)
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       -
+   |  C Cipher      -
+   |  D Dash        -
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 28 --  B joins crew 2 (opposite of A) and enters the queue.
+   vertices: A=current(crew1) B=frontier(crew2) C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> B 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      -
+   |  D Dash        -
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 29 --  D joins crew 2 (opposite of A) and enters the queue.
+   vertices: A=current(crew1) B=frontier(crew2) C=unseen D=frontier(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> B D 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      -
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 30 --  Take B (crew 2) from the queue and look at its neighbours.
+   vertices: A=visited(crew1) B=current(crew2) C=unseen D=frontier(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      -
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 31 --  C joins crew 1 (opposite of B) and enters the queue.
+   vertices: A=visited(crew1) B=current(crew2) C=frontier(crew1) D=frontier(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D C 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 32 --  CONFLICT while looking at B's neighbours: two members of the SAME crew know each other. The graph is NOT bipartite.
+   vertices: A=visited(crew1) B=current(crew2) C=frontier(crew1) D=frontier(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D C 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 33 --  DECISION: Look at the crews. Type the number (#) of a street that joins two members of the SAME crew.
+   player decision, correct answers: 8 
+   vertices: A=visited(crew1) B=current(crew2) C=frontier(crew1) D=frontier(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D C 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | No conflict so far
+
+-- state 34 --  Correct: this street is the proof. Two-colouring is impossible, so the crew cannot be split into two teams.
+   vertices: A=visited(crew1) B=rejected(crew2) C=frontier(crew1) D=rejected(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D C 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | CONFLICT on B-D: same crew at both ends
+
+-- state 35 --  MISSION COMPLETE. Press S (Step) to see the result screen.
+   vertices: A=visited(crew1) B=rejected(crew2) C=frontier(crew1) D=rejected(crew2) E=unseen F=unseen G=unseen H=unseen
+   | TWO-COLOURING WITH BFS
+   | Queue  front> D C 
+   |  
+   | Member         crew
+   |  A Ace         crew 1
+   |  B Blade       crew 2
+   |  C Cipher      crew 1
+   |  D Dash        crew 2
+   |  E Echo        -
+   |  F Fox         -
+   |  G Ghost       -
+   |  H Hawk        -
+   |  
+   | CONFLICT on B-D: same crew at both ends
+
+3) FINAL OUTPUT
+   Part 1: crew 1 = A C F G   crew 2 = B D E H
+   Part 2: street #8 B-D joins one crew: an odd cycle, not bipartite.
+4) VERIFICATION (Validator, independent of the algorithm code)
+   [PASS] Bipartite: no street joins two members of the same crew
+   [PASS] Not bipartite: the conflict street really joins one crew
+   [PASS] Not bipartite: brute force over all 256 splits finds none valid
+
+
+==========================================================================
+MISSION 5.1  Find the Weak Point   (Bridges and articulation points)
+==========================================================================
+1) INPUT GRAPH 1: 8 vertices, 9 edges, undirected
+   vertex A = Vault
+   vertex B = Market
+   vertex C = Docks
+   vertex D = Station
+   vertex E = Tower
+   vertex F = Harbor
+   vertex G = Mill
+   vertex H = Airfield
+   edge #0 A-B  weight 1  capacity 0
+   edge #1 A-C  weight 1  capacity 0
+   edge #2 B-C  weight 1  capacity 0
+   edge #3 C-D  weight 1  capacity 0
+   edge #4 D-E  weight 1  capacity 0
+   edge #5 D-F  weight 1  capacity 0
+   edge #6 E-F  weight 1  capacity 0
+   edge #7 F-G  weight 1  capacity 0
+   edge #8 G-H  weight 1  capacity 0
+   source A
+2) STATES
+
+-- state 1 --  DFS will give every district a discovery time (disc) and a low-link value (low). Tag on the map = disc/low.
+   vertices: A=unseen B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        -    -    -
+   |  B Market       -    -    -
+   |  C Docks        -    -    -
+   |  D Station      -    -    -
+   |  E Tower        -    -    -
+   |  F Harbor       -    -    -
+   |  G Mill         -    -    -
+   |  H Airfield     -    -    -
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 2 --  Visit A: disc[A] = low[A] = 1.
+   vertices: A=current(1/1) B=unseen C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       -    -    -
+   |  C Docks        -    -    -
+   |  D Station      -    -    -
+   |  E Tower        -    -    -
+   |  F Harbor       -    -    -
+   |  G Mill         -    -    -
+   |  H Airfield     -    -    -
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 3 --  Visit B: disc[B] = low[B] = 2.
+   vertices: A=frontier(1/1) B=current(2/2) C=unseen D=unseen E=unseen F=unseen G=unseen H=unseen
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        -    -    -
+   |  D Station      -    -    -
+   |  E Tower        -    -    -
+   |  F Harbor       -    -    -
+   |  G Mill         -    -    -
+   |  H Airfield     -    -    -
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 4 --  Visit C: disc[C] = low[C] = 3.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=current(3/3) D=unseen E=unseen F=unseen G=unseen H=unseen
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    3    B
+   |  D Station      -    -    -
+   |  E Tower        -    -    -
+   |  F Harbor       -    -    -
+   |  G Mill         -    -    -
+   |  H Airfield     -    -    -
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 5 --  Back edge C-A to an ancestor: low[C] = min(low[C], disc[A] = 1) = 1.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=current(3/1) D=unseen E=unseen F=unseen G=unseen H=unseen
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      -    -    -
+   |  E Tower        -    -    -
+   |  F Harbor       -    -    -
+   |  G Mill         -    -    -
+   |  H Airfield     -    -    -
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 6 --  Visit D: disc[D] = low[D] = 4.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=frontier(3/1) D=current(4/4) E=unseen F=unseen G=unseen H=unseen
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        -    -    -
+   |  F Harbor       -    -    -
+   |  G Mill         -    -    -
+   |  H Airfield     -    -    -
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 7 --  Visit E: disc[E] = low[E] = 5.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=frontier(3/1) D=frontier(4/4) E=current(5/5) F=unseen G=unseen H=unseen
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    5    D
+   |  F Harbor       -    -    -
+   |  G Mill         -    -    -
+   |  H Airfield     -    -    -
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 8 --  Visit F: disc[F] = low[F] = 6.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=frontier(3/1) D=frontier(4/4) E=frontier(5/5) F=current(6/6) G=unseen H=unseen
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    5    D
+   |  F Harbor       6    6    E
+   |  G Mill         -    -    -
+   |  H Airfield     -    -    -
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 9 --  Back edge F-D to an ancestor: low[F] = min(low[F], disc[D] = 4) = 4.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=frontier(3/1) D=frontier(4/4) E=frontier(5/5) F=current(6/4) G=unseen H=unseen
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    5    D
+   |  F Harbor       6    4    E
+   |  G Mill         -    -    -
+   |  H Airfield     -    -    -
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 10 --  Visit G: disc[G] = low[G] = 7.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=frontier(3/1) D=frontier(4/4) E=frontier(5/5) F=frontier(6/4) G=current(7/7) H=unseen
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    5    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     -    -    -
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 11 --  Visit H: disc[H] = low[H] = 8.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=frontier(3/1) D=frontier(4/4) E=frontier(5/5) F=frontier(6/4) G=frontier(7/7) H=current(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    5    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 12 --  Back at G from H: low[H] = 8, so low[G] = min(low[G], low[H]) = 7.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=frontier(3/1) D=frontier(4/4) E=frontier(5/5) F=frontier(6/4) G=current(7/7) H=visited(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    5    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 13 --  Back at F from G: low[G] = 7, so low[F] = min(low[F], low[G]) = 4.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=frontier(3/1) D=frontier(4/4) E=frontier(5/5) F=current(6/4) G=visited(7/7) H=visited(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    5    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 14 --  Back at E from F: low[F] = 4, so low[E] = min(low[E], low[F]) = 4.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=frontier(3/1) D=frontier(4/4) E=current(5/4) F=visited(6/4) G=visited(7/7) H=visited(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 15 --  Back at D from E: low[E] = 4, so low[D] = min(low[D], low[E]) = 4.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=frontier(3/1) D=current(4/4) E=visited(5/4) F=visited(6/4) G=visited(7/7) H=visited(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 16 --  Back at C from D: low[D] = 4, so low[C] = min(low[C], low[D]) = 1.
+   vertices: A=frontier(1/1) B=frontier(2/2) C=current(3/1) D=visited(4/4) E=visited(5/4) F=visited(6/4) G=visited(7/7) H=visited(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    2    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 17 --  Back at B from C: low[C] = 1, so low[B] = min(low[B], low[C]) = 1.
+   vertices: A=frontier(1/1) B=current(2/1) C=visited(3/1) D=visited(4/4) E=visited(5/4) F=visited(6/4) G=visited(7/7) H=visited(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 18 --  Back at A from B: low[B] = 1, so low[A] = min(low[A], low[B]) = 1.
+   vertices: A=current(1/1) B=visited(2/1) C=visited(3/1) D=visited(4/4) E=visited(5/4) F=visited(6/4) G=visited(7/7) H=visited(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 19 --  DFS finished. Every disc and low value is known. Use the rules in the panel to find the weak points.
+   vertices: A=visited(1/1) B=visited(2/1) C=visited(3/1) D=visited(4/4) E=visited(5/4) F=visited(6/4) G=visited(7/7) H=visited(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 20 --  DECISION: Name an ARTICULATION POINT (district) - 4 of 4 still to find.
+   player decision, correct answers: C D F G 
+   vertices: A=unseen(1/1) B=unseen(2/1) C=unseen(3/1) D=unseen(4/4) E=unseen(5/4) F=unseen(6/4) G=unseen(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 21 --  Correct: removing C splits the city into more pieces.
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=unseen(4/4) E=unseen(5/4) F=unseen(6/4) G=unseen(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 22 --  DECISION: Name an ARTICULATION POINT (district) - 3 of 4 still to find.
+   player decision, correct answers: D F G 
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=unseen(4/4) E=unseen(5/4) F=unseen(6/4) G=unseen(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 23 --  Correct: removing D splits the city into more pieces.
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=unseen(6/4) G=unseen(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 24 --  DECISION: Name an ARTICULATION POINT (district) - 2 of 4 still to find.
+   player decision, correct answers: F G 
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=unseen(6/4) G=unseen(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 25 --  Correct: removing F splits the city into more pieces.
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=unseen(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 26 --  DECISION: Name an ARTICULATION POINT (district) - 1 of 4 still to find.
+   player decision, correct answers: G 
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=unseen(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 27 --  Correct: removing G splits the city into more pieces.
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=accepted(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 28 --  DECISION: Type the number (#) of a BRIDGE street - 3 of 3 still to find.
+   player decision, correct answers: 3 7 8 
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=accepted(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 29 --  Correct: street #3 C-D is on no cycle, so removing it disconnects the city.
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=accepted(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 30 --  DECISION: Type the number (#) of a BRIDGE street - 2 of 3 still to find.
+   player decision, correct answers: 7 8 
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=accepted(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 31 --  Correct: street #7 F-G is on no cycle, so removing it disconnects the city.
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=accepted(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 32 --  DECISION: Type the number (#) of a BRIDGE street - 1 of 3 still to find.
+   player decision, correct answers: 8 
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=accepted(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 33 --  Correct: street #8 G-H is on no cycle, so removing it disconnects the city.
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=accepted(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 34 --  All weak points found: 4 articulation points and 3 bridges.
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=accepted(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+-- state 35 --  MISSION COMPLETE. Press S (Step) to see the result screen.
+   vertices: A=unseen(1/1) B=unseen(2/1) C=accepted(3/1) D=accepted(4/4) E=unseen(5/4) F=accepted(6/4) G=accepted(7/7) H=unseen(8/8)
+   | DFS DISCOVERY TIME AND LOW-LINK
+   | District      disc  low  parent
+   |  A Vault        1    1    root
+   |  B Market       2    1    A
+   |  C Docks        3    1    B
+   |  D Station      4    4    C
+   |  E Tower        5    4    D
+   |  F Harbor       6    4    E
+   |  G Mill         7    7    F
+   |  H Airfield     8    8    G
+   |  
+   | Bridge u-v (tree edge):  low[v] >  disc[u]
+   | Cut vertex u (not root): low[v] >= disc[u]
+   | Root: cut vertex if it has 2+ DFS children
+
+3) FINAL OUTPUT
+   Articulation points: C D F G
+   Bridges: #3 C-D  #7 F-G  #8 G-H  
+4) VERIFICATION (Validator, independent of the algorithm code)
+   [PASS] Articulation points: removing each vertex and recounting agrees (4 found)
+   [PASS] Bridges: removing each street and recounting agrees (3 found)
+
+
+==========================================================================
+MISSION 5.2  Escape Capacity   (Edmonds-Karp maximum flow)
+==========================================================================
+1) INPUT GRAPH 1: 6 vertices, 9 edges, directed
+   vertex A = Vault
+   vertex B = Market
+   vertex C = Docks
+   vertex D = Station
+   vertex E = Harbor
+   vertex F = Airfield
+   edge #0 A->B  weight 0  capacity 10
+   edge #1 A->C  weight 0  capacity 10
+   edge #2 B->C  weight 0  capacity 2
+   edge #3 B->D  weight 0  capacity 4
+   edge #4 B->E  weight 0  capacity 8
+   edge #5 C->E  weight 0  capacity 9
+   edge #6 E->D  weight 0  capacity 6
+   edge #7 D->F  weight 0  capacity 10
+   edge #8 E->F  weight 0  capacity 10
+   source A, target F
+2) STATES
+
+-- state 1 --  All flows start at 0. Labels on streets show flow/capacity. Goal: push as many getaway cars from A to F as possible.
+   vertices: A=current(SRC) B=unseen C=unseen D=unseen E=unseen F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B    0/10         10     0
+   |  #1  A->C    0/10         10     0
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    0/4           4     0
+   |  #4  B->E    0/8           8     0
+   |  #5  C->E    0/9           9     0
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    0/10         10     0
+   |  #8  E->F    0/10         10     0
+   |  
+   | Path: -
+   | Total flow so far: 0
+
+-- state 2 --  Augmenting path 1 found by BFS (fewest streets): A>B>D>F
+   vertices: A=current(SRC) B=current C=visited D=current E=visited F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B    0/10         10     0
+   |  #1  A->C    0/10         10     0
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    0/4           4     0
+   |  #4  B->E    0/8           8     0
+   |  #5  C->E    0/9           9     0
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    0/10         10     0
+   |  #8  E->F    0/10         10     0
+   |  
+   | Path: A>B>D>F
+   | Total flow so far: 0
+
+-- state 3 --  DECISION: What is the BOTTLENECK of this path? (smallest residual capacity on it)
+   player decision, correct answers: 4 
+   vertices: A=current(SRC) B=current C=visited D=current E=visited F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B    0/10         10     0
+   |  #1  A->C    0/10         10     0
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    0/4           4     0
+   |  #4  B->E    0/8           8     0
+   |  #5  C->E    0/9           9     0
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    0/10         10     0
+   |  #8  E->F    0/10         10     0
+   |  
+   | Path: A>B>D>F
+   | Total flow so far: 0
+
+-- state 4 --  Push 4 unit(s) along the path. Total flow = 4. Full streets (flow = capacity) are marked xxx.
+   vertices: A=current(SRC) B=current C=visited D=current E=visited F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B    4/10          6     4
+   |  #1  A->C    0/10         10     0
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    0/8           8     0
+   |  #5  C->E    0/9           9     0
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    4/10          6     4
+   |  #8  E->F    0/10         10     0
+   |  
+   | Path: A>B>D>F
+   | Bottleneck: 4
+   | Total flow so far: 4
+
+-- state 5 --  Augmenting path 2 found by BFS (fewest streets): A>B>E>F
+   vertices: A=current(SRC) B=current C=visited D=visited E=current F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B    4/10          6     4
+   |  #1  A->C    0/10         10     0
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    0/8           8     0
+   |  #5  C->E    0/9           9     0
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    4/10          6     4
+   |  #8  E->F    0/10         10     0
+   |  
+   | Path: A>B>E>F
+   | Total flow so far: 4
+
+-- state 6 --  DECISION: What is the BOTTLENECK of this path? (smallest residual capacity on it)
+   player decision, correct answers: 6 
+   vertices: A=current(SRC) B=current C=visited D=visited E=current F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B    4/10          6     4
+   |  #1  A->C    0/10         10     0
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    0/8           8     0
+   |  #5  C->E    0/9           9     0
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    4/10          6     4
+   |  #8  E->F    0/10         10     0
+   |  
+   | Path: A>B>E>F
+   | Total flow so far: 4
+
+-- state 7 --  Push 6 unit(s) along the path. Total flow = 10. Full streets (flow = capacity) are marked xxx.
+   vertices: A=current(SRC) B=current C=visited D=visited E=current F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    0/10         10     0
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    0/9           9     0
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    4/10          6     4
+   |  #8  E->F    6/10          4     6
+   |  
+   | Path: A>B>E>F
+   | Bottleneck: 6
+   | Total flow so far: 10
+
+-- state 8 --  Augmenting path 3 found by BFS (fewest streets): A>C>E>F
+   vertices: A=current(SRC) B=visited C=current D=visited E=current F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    0/10         10     0
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    0/9           9     0
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    4/10          6     4
+   |  #8  E->F    6/10          4     6
+   |  
+   | Path: A>C>E>F
+   | Total flow so far: 10
+
+-- state 9 --  DECISION: What is the BOTTLENECK of this path? (smallest residual capacity on it)
+   player decision, correct answers: 4 
+   vertices: A=current(SRC) B=visited C=current D=visited E=current F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    0/10         10     0
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    0/9           9     0
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    4/10          6     4
+   |  #8  E->F    6/10          4     6
+   |  
+   | Path: A>C>E>F
+   | Total flow so far: 10
+
+-- state 10 --  Push 4 unit(s) along the path. Total flow = 14. Full streets (flow = capacity) are marked xxx.
+   vertices: A=current(SRC) B=visited C=current D=visited E=current F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    4/10          6     4
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    4/9           5     4
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    4/10          6     4
+   |  #8  E->F   10/10          0    10
+   |  
+   | Path: A>C>E>F
+   | Bottleneck: 4
+   | Total flow so far: 14
+
+-- state 11 --  Augmenting path 4 found by BFS (fewest streets): A>C>E>D>F
+   vertices: A=current(SRC) B=visited C=current D=current E=current F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    4/10          6     4
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    4/9           5     4
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    4/10          6     4
+   |  #8  E->F   10/10          0    10
+   |  
+   | Path: A>C>E>D>F
+   | Total flow so far: 14
+
+-- state 12 --  DECISION: What is the BOTTLENECK of this path? (smallest residual capacity on it)
+   player decision, correct answers: 5 
+   vertices: A=current(SRC) B=visited C=current D=current E=current F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    4/10          6     4
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    4/9           5     4
+   |  #6  E->D    0/6           6     0
+   |  #7  D->F    4/10          6     4
+   |  #8  E->F   10/10          0    10
+   |  
+   | Path: A>C>E>D>F
+   | Total flow so far: 14
+
+-- state 13 --  Push 5 unit(s) along the path. Total flow = 19. Full streets (flow = capacity) are marked xxx.
+   vertices: A=current(SRC) B=visited C=current D=current E=current F=current(SINK)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    9/10          1     9
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    9/9           0     9
+   |  #6  E->D    5/6           1     5
+   |  #7  D->F    9/10          1     9
+   |  #8  E->F   10/10          0    10
+   |  
+   | Path: A>C>E>D>F
+   | Bottleneck: 5
+   | Total flow so far: 19
+
+-- state 14 --  BFS cannot reach F any more: no augmenting path is left. Districts BFS still reaches form side S.
+   vertices: A=visited(S) B=unseen(T) C=visited(S) D=unseen(T) E=unseen(T) F=unseen(T)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    9/10          1     9
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    9/9           0     9
+   |  #6  E->D    5/6           1     5
+   |  #7  D->F    9/10          1     9
+   |  #8  E->F   10/10          0    10
+   |  
+   | Path: none left
+   | Total flow so far: 19
+
+-- state 15 --  DECISION: No augmenting path is left. What is the MAXIMUM FLOW value?
+   player decision, correct answers: 19 
+   vertices: A=visited(S) B=unseen(T) C=visited(S) D=unseen(T) E=unseen(T) F=unseen(T)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    9/10          1     9
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    9/9           0     9
+   |  #6  E->D    5/6           1     5
+   |  #7  D->F    9/10          1     9
+   |  #8  E->F   10/10          0    10
+   |  
+   | Path: none left
+   | Total flow so far: 19
+
+-- state 16 --  Minimum cut = streets from S to T (marked ===). Their capacity 19 equals the max flow 19 (max-flow = min-cut).
+   vertices: A=visited(S) B=unseen(T) C=visited(S) D=unseen(T) E=unseen(T) F=unseen(T)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    9/10          1     9
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    9/9           0     9
+   |  #6  E->D    5/6           1     5
+   |  #7  D->F    9/10          1     9
+   |  #8  E->F   10/10          0    10
+   |  
+   | Path: none left
+   | Total flow so far: 19
+   | Min cut (S -> T streets) capacity: 19
+
+-- state 17 --  MISSION COMPLETE. Press S (Step) to see the result screen.
+   vertices: A=visited(S) B=unseen(T) C=visited(S) D=unseen(T) E=unseen(T) F=unseen(T)
+   | EDMONDS-KARP  (BFS on the residual graph)
+   |  street    flow/cap   residual fwd  back
+   |  #0  A->B   10/10          0    10
+   |  #1  A->C    9/10          1     9
+   |  #2  B->C    0/2           2     0
+   |  #3  B->D    4/4           0     4
+   |  #4  B->E    6/8           2     6
+   |  #5  C->E    9/9           0     9
+   |  #6  E->D    5/6           1     5
+   |  #7  D->F    9/10          1     9
+   |  #8  E->F   10/10          0    10
+   |  
+   | Path: none left
+   | Total flow so far: 19
+   | Min cut (S -> T streets) capacity: 19
+
+3) FINAL OUTPUT
+   Maximum flow: 19 cars, found with 4 augmenting paths.
+   Minimum cut: A->B(10) C->E(9) = 19
+4) VERIFICATION (Validator, independent of the algorithm code)
+   [PASS] Max flow: 0 <= flow <= capacity on every street
+   [PASS] Max flow: flow in = flow out at every middle district
+   [PASS] Max flow: 19 leaves the source, reported 19
+   [PASS] Min cut: source on side S, sink on side T
+   [PASS] Min cut capacity 19 equals max flow 19
